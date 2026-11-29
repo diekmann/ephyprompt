@@ -124,15 +124,6 @@ async function copyToClipboard(text, button) {
   }
 }
 
-function thinkingAnimation(status) {
-  if (status.firstElementChild?.classList.contains("dot")) return; // already showing
-  const dot = document.createElement("span");
-  dot.className = "dot";
-  const text = document.createElement("span");
-  text.textContent = "Thinking…";
-  status.replaceChildren(dot, text);
-}
-
 function createAssistantBubble() {
   const bubble = createBubble("assistant");
 
@@ -148,7 +139,11 @@ function createAssistantBubble() {
 
   const status = document.createElement("div");
   status.className = "assistant-status visible";
-  thinkingAnimation(status);
+  const thinkingAnimationDot = document.createElement("span");
+  thinkingAnimationDot.className = "dot";
+  const thinkingAnimationText = document.createElement("span");
+  thinkingAnimationText.textContent = "Thinking…";
+  status.replaceChildren(thinkingAnimationDot, thinkingAnimationText);
 
   const content = document.createElement("div");
 
@@ -169,11 +164,6 @@ function updateAssistantBubble(assistantBubble, { content, thinking, loading }) 
   assistantBubble.content.textContent = content;
 
   assistantBubble.status.classList.toggle("visible", loading);
-  if (loading) {
-    thinkingAnimation(assistantBubble.status);
-  } else {
-    assistantBubble.status.replaceChildren();
-  }
 
   const hasContent = content && String(content).trim().length > 0;
   assistantBubble.copyBtn.classList.toggle("visible", hasContent);
