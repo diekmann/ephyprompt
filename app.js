@@ -336,14 +336,30 @@ async function send(event) {
   activeRequest = new AbortController();
   setSendButtonReceiving(true);
 
+  let assistantText = "";
+  let assistantThinking = "";
+  const addResponse = ({ content, thinking }) => {
+    assistantText += content;
+    assistantThinking += thinking;
+    updateAssistantBubble(assistantBubble, { content: assistantText, thinking: assistantThinking, loading: true });
+  }
   try {
     await llmChat({
       model: elements.model.value,
       abortSignal: activeRequest.signal,
       messages: messages,
       thinkingEnabled: elements.thinking.checked,
-      updateUI: updateAssistantBubble.bind(null, assistantBubble)
+      addResponse: addResponse
     });
+    updateAssistantBubble(assistantBubble, { content: assistantText, thinking: assistantThinking, loading: false });
+    messages.push({
+      role: "assistant",
+      reasoning_content: assistantThinking,  // echo back the thinking, not all models seem to respect this.
+      content: [{ type: "text", text: assistantText }]
+    });
+  } catch (error) {
+    updateAssistantBubble(assistantBubble, { content: `${assistantText} [ERROR] ERROR: ${error.message}`, thinking: assistantThinking, loading: false });
+    console.warn("[ephyprompt]", "Chat response failed");
   } finally {
     activeRequest = null;
     setSendButtonReceiving(false);

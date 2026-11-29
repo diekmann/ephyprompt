@@ -1,74 +1,56 @@
 "use strict";
 
-export async function llmChat({ model, abortSignal, messages, thinkingEnabled, updateUI }) {
-  let assistantText = "";
-  let assistantThinking = "";
+export async function llmChat({ model, abortSignal, messages, thinkingEnabled, addResponse }) {
+  let response = await fetch("/v1/chat/completions", {
+    method: "POST",
+    signal: abortSignal,
+    headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+    body: JSON.stringify({
+      model: model,
+      messages: messages,
+      stream: true,
+      chat_template_kwargs: { enable_thinking: thinkingEnabled, thinking: thinkingEnabled }
+    })
+  });
+  console.log("[llmapi]", "Received response", { status: response.status, ok: response.ok, contentType: response.headers.get("content-type") });
+  if (!response.ok) {
+    throw new Error(`Fetch Request failed: HTTP ${response.status}: ${await response.text()}`);
+  }
+  if (!response.headers.get("content-type").toLowerCase().startsWith("text/event-stream")) {
+    throw new Error(`Expected SSE, got ${response.headers.get("content-type") || "missing Content-Type"}`);
+  }
+  if (!response.body) {
+    throw new Error("response body is not readable");
+  }
+
+  let finishReason = undefined;
   let lastChunk = null; // the most recent parsed SSE chunk; normally, the final one has API metadata, like usage information.
-
-  try {
-    let response = await fetch("/v1/chat/completions", {
-      method: "POST",
-      signal: abortSignal,
-      headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
-      body: JSON.stringify({
-        model: model,
-        messages: messages,
-        stream: true,
-        chat_template_kwargs: { enable_thinking: thinkingEnabled, thinking: thinkingEnabled }
-      })
-    });
-    console.log("[llmapi]", "Received response", { status: response.status, ok: response.ok, contentType: response.headers.get("content-type") });
-    if (!response.ok) {
-      throw new Error(`Fetch Request failed: HTTP ${response.status}: ${await response.text()}`);
+  function processReceived(data) {
+    lastChunk = data;
+    const delta = data.choices?.[0]?.delta;
+    const thinkingDelta = delta?.reasoning_content ?? delta?.reasoning;
+    if (data.choices?.[0]?.finish_reason) {
+      finishReason = data.choices?.[0]?.finish_reason;
+      console.log("[llmapi]", "Stream finish reason", finishReason);
     }
-    if (!response.headers.get("content-type").toLowerCase().startsWith("text/event-stream")) {
-      throw new Error(`Expected SSE, got ${response.headers.get("content-type") || "missing Content-Type"}`);
-    }
-    if (!response.body) {
-      throw new Error("response body is not readable");
-    }
+    addResponse({ content: delta?.content ?? "", thinking: thinkingDelta ?? "" });
+  }
 
-    function processReceived(data) {
-      lastChunk = data;
+  let sseBuffer = "";
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    sseBuffer = processSSEBuffer(sseBuffer + decoder.decode(value, { stream: true }), processReceived);
+  }
+  processSSEBuffer(sseBuffer + decoder.decode(), processReceived);
 
-      const delta = data.choices?.[0]?.delta;
-      if (delta?.content) assistantText += delta.content;
-      const thinkingDelta = delta?.reasoning_content ?? delta?.reasoning;
-      if (thinkingDelta) assistantThinking += thinkingDelta;
+  console.log("[llmapi]", "Final stream chunk", lastChunk);
+  console.log("[llmapi]", "Chat response completed");
 
-      const finishReason = data.choices?.[0]?.finish_reason;
-      if (finishReason) {
-        console.log("[llmapi]", "Stream finish reason", finishReason);
-        if (finishReason !== "stop") {
-          console.warn("[llmapi]", "Stream did not finish normally", { finishReason });
-        }
-      }
-      updateUI({ content: assistantText, thinking: assistantThinking, loading: true });
-    }
-
-    let sseBuffer = "";
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      sseBuffer = processSSEBuffer(sseBuffer + decoder.decode(value, { stream: true }), processReceived);
-    }
-    processSSEBuffer(sseBuffer + decoder.decode(), processReceived);
-
-    console.log("[llmapi]", "Final stream chunk", lastChunk);
-
-    const reply = assistantText || "(no response)";
-    updateUI({ content: reply, thinking: assistantThinking, loading: false });
-    messages.push({
-      role: "assistant",
-      reasoning_content: assistantThinking,  // echo back the thinking, not all models seem to respect this.
-      content: [{ type: "text", text: reply }]
-    });
-    console.log("[llmapi]", "Chat response completed");
-  } catch (error) {
-    updateUI({ content: `${assistantText} [ERROR] ERROR: ${error.message}`, thinking: assistantThinking, loading: false });
-    console.warn("[llmapi]", "Chat response failed");
+  if (finishReason !== "stop") {
+    throw new Error(`Stream did not finish normally: ${finishReason}`);
   }
 }
 
