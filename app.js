@@ -338,10 +338,16 @@ async function send(event) {
 
   let assistantText = "";
   let assistantThinking = "";
+  let pendingFrame = null;
   const addResponse = ({ content, thinking }) => {
     assistantText += content;
     assistantThinking += thinking;
-    updateAssistantBubble(assistantBubble, { content: assistantText, thinking: assistantThinking, loading: true });
+    if (!pendingFrame) {
+      pendingFrame = requestAnimationFrame(() => {
+        pendingFrame = null;
+        updateAssistantBubble(assistantBubble, { content: assistantText, thinking: assistantThinking, loading: true });
+      });
+    }
   }
   try {
     await llmChat({
@@ -351,6 +357,8 @@ async function send(event) {
       thinkingEnabled: elements.thinking.checked,
       addResponse: addResponse
     });
+    cancelAnimationFrame(pendingFrame);
+    pendingFrame = null;
     updateAssistantBubble(assistantBubble, { content: assistantText, thinking: assistantThinking, loading: false });
     messages.push({
       role: "assistant",
@@ -358,6 +366,8 @@ async function send(event) {
       content: [{ type: "text", text: assistantText }]
     });
   } catch (error) {
+    cancelAnimationFrame(pendingFrame);
+    pendingFrame = null;
     updateAssistantBubble(assistantBubble, { content: `${assistantText} [ERROR] ERROR: ${error.message}`, thinking: assistantThinking, loading: false });
     console.warn("[ephyprompt]", "Chat response failed");
   } finally {
