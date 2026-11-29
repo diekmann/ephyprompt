@@ -125,12 +125,12 @@ async function copyToClipboard(text, button) {
 }
 
 function thinkingAnimation(status) {
-  status.replaceChildren();
+  if (status.firstElementChild?.classList.contains("dot")) return; // already showing
   const dot = document.createElement("span");
   dot.className = "dot";
   const text = document.createElement("span");
   text.textContent = "Thinking…";
-  status.append(dot, text);
+  status.replaceChildren(dot, text);
 }
 
 function createAssistantBubble() {
