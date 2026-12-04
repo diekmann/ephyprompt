@@ -1,7 +1,7 @@
 "use strict";
 
 export async function llmChat({ model, abortSignal, messages, thinkingEnabled, addResponse }) {
-  let response = await fetch("/v1/chat/completions", {
+  const response = await fetch("/v1/chat/completions", {
     method: "POST",
     signal: abortSignal,
     headers: { "Content-Type": "application/json", Accept: "text/event-stream" },

@@ -40,8 +40,8 @@ function updateModelControls() {
 }
 
 
-let messages = [];
-let pendingContent = []; // content that has been added but not yet sent.
+const messages = [];
+const pendingContent = []; // content that has been added but not yet sent.
 
 let activeRequest = null;
 
@@ -78,13 +78,13 @@ function createInputBubble(role, content) {
         body.appendChild(text);
         break;
       }
-      case item.type == "text": {
+      case item.type === "text": {
         const text = document.createElement("div");
         text.textContent = item.text;
         body.appendChild(text);
         break;
       }
-      case item.type == "image_url": {
+      case item.type === "image_url": {
         const link = imagePreviewLink(item.image_url.url, "🖼️ View image");
         body.appendChild(link);
         break;
