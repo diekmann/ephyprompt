@@ -5,7 +5,7 @@ export const MODEL_OPTIONS = [
 ];
 
 async function fetchJsonArray(path) {
-  const response = await fetch(path);
+  const response = await fetch(path, { headers: { "X-Ephy-Provider": "tensorx" } });
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}: ${await response.text()}`);
   }
@@ -59,7 +59,7 @@ export async function loadModelOptions() {
       model.info = `$${pricePerMillionTokens.toFixed(2)}/1M tokens, ${context} context`;
     }
   } catch (error) {
-    console.error("[model-discovery]", "Failed to load model info", { error: error.message });
+    console.error("[model-discovery]", `Failed to load model info ${error.message}`, { error: error });
     alert(`[model-discovery] Failed to load model info: ${error.message}`);
   }
 }

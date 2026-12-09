@@ -11,11 +11,17 @@ import urllib.error
 import urllib.request
 import argparse
 
+PROVIDERS = {}
 
-API_URL = "https://api.tensorx.ai"  # good old OpenAI-compatible Chat Completions API
-API_KEY = os.environ.get("TENSORX_API_KEY", "").strip()
-if not API_KEY:
-    raise ValueError("TENSORX_API_KEY environment variable is not set.")
+TENSORX_API_KEY = os.environ.get("TENSORX_API_KEY", "").strip()
+if TENSORX_API_KEY:
+    PROVIDERS["tensorx"] = {
+        "api_key": TENSORX_API_KEY,
+        "url": "https://api.tensorx.ai"  # good old OpenAI-compatible Chat Completions API 
+    }
+
+if len(PROVIDERS) == 0:
+    raise ValueError("At least one provider API key, such as TENSORX_API_KEY, must be set via environment variables.")
 
 flag_parser = argparse.ArgumentParser()
 flag_parser.add_argument("--startup-config", type=str, default="startup-config.js", help="Startup configuration file")
@@ -94,10 +100,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path
         if path in ("/v1/model/info", "/v1/models"):
+            provider = self.headers.get("X-Ephy-Provider")
+            if not provider or provider not in PROVIDERS:
+                self.send_error(400, "Missing or invalid X-Ephy-Provider")
+                return
+            provider = PROVIDERS[provider]
             self.fwd_request(urllib.request.Request(
-                    API_URL + path,
+                    provider['url'] + path,
                     headers={
-                        "Authorization": f"Bearer {API_KEY}",
+                        "Authorization": f"Bearer {provider['api_key']}",
                         "Content-Type": "application/json"
                     },
                     method="GET"
@@ -140,11 +151,18 @@ class Handler(BaseHTTPRequestHandler):
 
         print(f"[proxy] POST {path} model={payload.get('model')} stream={payload.get('stream')} messages={len(payload.get('messages') or [])}")
         print(f"[proxy] request summary: {summarize_payload(payload, body)}")
+
+        # TODO: dedup and make fwd_request_to_provider method
+        provider = self.headers.get("X-Ephy-Provider")
+        if not provider or provider not in PROVIDERS:
+            self.send_error(400, "Missing or invalid X-Ephy-Provider")
+            return
+        provider = PROVIDERS[provider]
         self.fwd_request(urllib.request.Request(
-                API_URL + path,
+                provider['url'] + path,
                 data=json.dumps(payload).encode("utf-8"),
                 headers={
-                    "Authorization": f"Bearer {API_KEY}",
+                    "Authorization": f"Bearer {provider['api_key']}",
                     "Content-Type": "application/json"
                 },
                 method="POST"

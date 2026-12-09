@@ -4,7 +4,11 @@ export async function llmChat({ model, abortSignal, messages, thinkingEnabled, a
   const response = await fetch("/v1/chat/completions", {
     method: "POST",
     signal: abortSignal,
-    headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "text/event-stream",
+      "X-Ephy-Provider": "tensorx",
+    },
     body: JSON.stringify({
       model: model,
       messages: messages,

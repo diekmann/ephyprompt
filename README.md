@@ -56,7 +56,7 @@ podman build -t ephyprompt --security-opt no-new-privileges .
 ```
 
 ```sh
-podman run --rm -it --network host --security-opt no-new-privileges --cap-drop=all -e OPENAI_API_KEY=XXX ephyprompt
+podman run --rm -it --network host --security-opt no-new-privileges --cap-drop=all -e TENSORX_API_KEY=XXX ephyprompt
 ```
 
 The `--network host` is deliberate, since native EphyPrompt binds only to localhost.
