@@ -364,9 +364,9 @@ async function send(event) {
     // TODO: This spagehtti code needs to be upstreamed.
     switch (modelConfig.provider) {
       case "tensorx":
-      case "openrouter":
-        // TODO: test that OpenRouter reads the thinking (re-do old test from history, random number).
         m.reasoning_content = assistantThinking
+      case "openrouter":
+        m.reasoning = assistantThinking
         break;
       case "mistral":
         // replaying the ThinkCunk is mandatory for Mistral https://docs.mistral.ai/inference/conversations/reasoning
@@ -420,7 +420,7 @@ document.addEventListener("DOMContentLoaded", () => {
         createInputBubble("user", message.content);
         break;
       case "assistant":
-        updateAssistantBubble(createAssistantBubble(), { content: message.content, thinking: message.reasoning_content, loading: false });
+        updateAssistantBubble(createAssistantBubble(), { content: message.content, thinking: message.reasoning_content ?? message.reasoning, loading: false });
         break;
     }
   }

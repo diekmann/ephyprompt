@@ -84,14 +84,20 @@ function loadOpenRouterModels() {
     label: "openrouter:google/gemma-4-26b-a4b-it (TODO test ZDR)",
     supportsImages: true,
     info: "probably cheap, 262k context",
-  },
-    {
+  },{
       id: "openrouter:openai/gpt-oss-120b",
       provider: "openrouter",
       model: "openai/gpt-oss-120b",
       label: "openrouter:openai/gpt-oss-120b (TODO test ZDR)",
       supportsImages: false,
       info: "probably cheap, 131k context",
+    },{
+      id: "openrouter:qwen/qwen4-35b-a3b",
+      provider: "openrouter",
+      model: "qwen/qwen4-35b-a3b",
+      label: "openrouter:qwen/qwen4-35b-a3b (TODO test ZDR)",
+      supportsImages: true,
+      info: "cheap, 1M context",
     });
 }
 
