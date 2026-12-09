@@ -20,6 +20,9 @@ const elements = {
 
 
 function renderModelOptions() {
+  if (!MODEL_OPTIONS.length) {
+    return;
+  }
   elements.model.replaceChildren();
   for (const model of MODEL_OPTIONS) {
     elements.model.append(new Option(model.label, model.id));
@@ -372,7 +375,6 @@ document.addEventListener("DOMContentLoaded", () => {
   console.log("Ephyprompt starting");
   clearSelectedAttachments(); // clear browser trying to restore upload (firefox)
 
-  renderModelOptions();
   loadModelOptions().then(() => { renderModelOptions(); });
   elements.model.addEventListener("change", updateModelControls);
   elements.textAttachments.addEventListener("change", handleTextSelected);

@@ -1,7 +1,7 @@
 "use strict";
 
 export const MODEL_OPTIONS = [
-  { id: "deepseek/deepseek-v4.1-flash", label: "deepseek/deepseek-v4.1-flash Loading…", supportsImages: true },
+  // { id: "deepseek/deepseek-v4.1-flash", label: "deepseek/deepseek-v4.1-flash Loading…", supportsImages: true },
 ];
 
 export async function loadModelOptions() {
