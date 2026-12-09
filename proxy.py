@@ -13,9 +13,9 @@ import argparse
 
 
 API_URL = "https://api.tensorx.ai"  # good old OpenAI-compatible Chat Completions API
-API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
+API_KEY = os.environ.get("TENSORX_API_KEY", "").strip()
 if not API_KEY:
-    raise ValueError("OPENAI_API_KEY environment variable is not set.")
+    raise ValueError("TENSORX_API_KEY environment variable is not set.")
 
 flag_parser = argparse.ArgumentParser()
 flag_parser.add_argument("--startup-config", type=str, default="startup-config.js", help="Startup configuration file")
