@@ -1,13 +1,13 @@
 "use strict";
 
-export async function llmChat({ model, abortSignal, messages, thinkingEnabled, addResponse }) {
+export async function llmChat({ provider, model, abortSignal, messages, thinkingEnabled, addResponse }) {
   const response = await fetch("/v1/chat/completions", {
     method: "POST",
     signal: abortSignal,
     headers: {
       "Content-Type": "application/json",
       "Accept": "text/event-stream",
-      "X-Ephy-Provider": "tensorx",
+      "X-Ephy-Provider": provider,
     },
     body: JSON.stringify({
       model: model,
@@ -16,7 +16,7 @@ export async function llmChat({ model, abortSignal, messages, thinkingEnabled, a
       chat_template_kwargs: { enable_thinking: thinkingEnabled, thinking: thinkingEnabled }
     })
   });
-  console.log("[llmapi]", "Received response", { status: response.status, ok: response.ok, contentType: response.headers.get("content-type") });
+  console.log(`[llmapi ${provider}]`, "Received response", { status: response.status, ok: response.ok, contentType: response.headers.get("content-type") });
   if (!response.ok) {
     throw new Error(`Fetch Request failed: HTTP ${response.status}: ${await response.text()}`);
   }
@@ -35,7 +35,7 @@ export async function llmChat({ model, abortSignal, messages, thinkingEnabled, a
     const thinkingDelta = delta?.reasoning_content ?? delta?.reasoning;
     if (data.choices?.[0]?.finish_reason) {
       finishReason = data.choices?.[0]?.finish_reason;
-      console.log("[llmapi]", "Stream finish reason", finishReason);
+      console.log(`[llmapi ${provider}]`, "Stream finish reason", finishReason);
     }
     addResponse({ content: delta?.content ?? "", thinking: thinkingDelta ?? "" });
   }
@@ -50,8 +50,8 @@ export async function llmChat({ model, abortSignal, messages, thinkingEnabled, a
   }
   processSSEBuffer(sseBuffer + decoder.decode(), processReceived);
 
-  console.log("[llmapi]", "Final stream chunk", lastChunk);
-  console.log("[llmapi]", "Chat response completed");
+  console.log(`[llmapi ${provider}]`, "Final stream chunk", lastChunk);
+  console.log(`[llmapi ${provider}]`, "Chat response completed");
 
   if (finishReason !== "stop") {
     throw new Error(`Stream did not finish normally: ${finishReason}`);

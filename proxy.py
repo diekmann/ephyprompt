@@ -154,8 +154,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(400, json.dumps({"error": str(e)}).encode("utf-8"))
             return
 
-        print(f"[proxy] POST {path} model={payload.get('model')} stream={payload.get('stream')} messages={len(payload.get('messages') or [])}")
-        print(f"[proxy] request summary: {summarize_payload(payload, body)}")
+        print(f"[proxy] will send request: {summarize_payload(payload, body)}")
 
         # TODO: dedup and make fwd_request_to_provider method
         provider = self.headers.get("X-Ephy-Provider")
@@ -174,6 +173,8 @@ class Handler(BaseHTTPRequestHandler):
             ))
 
     def fwd_request(self, req: urllib.request.Request, cache: bool = False):
+        dbg_headers = {k: ('XXX' if k == 'Authorization' else v) for k, v in req.header_items()}
+        print(f"[proxy] {req.method} {req.full_url} headers={dbg_headers}")
         try:
             with urllib.request.urlopen(req) as resp:
                 status = resp.getcode()

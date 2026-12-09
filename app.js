@@ -263,7 +263,7 @@ async function handlePdfSelected(event) {
   const file = event.target.files?.[0];
   if (!file) return;
 
-  const modelConfig = MODEL_OPTIONS.find((entry) => entry.id === elements.model.value);
+  const modelConfig = MODEL_OPTIONS.find((entry) => entry.id === elements.model.value); // TODO: MODEL_OPTIONS should be a map!
   if (!modelConfig?.supportsImages) {
     alert("The selected model does not support image uploads.");
     elements.pdfAttachments.value = "";
@@ -310,6 +310,8 @@ async function send(event) {
     return;
   }
 
+  const modelConfig = MODEL_OPTIONS.find((entry) => entry.id === elements.model.value); // TODO: MODEL_OPTIONS should be a map!
+
   const textContent = [{
     type: "text",
     text: elements.input.value.trim()
@@ -344,7 +346,8 @@ async function send(event) {
   }
   try {
     await llmChat({
-      model: elements.model.value,
+      provider: modelConfig.provider,
+      model: modelConfig.model,
       abortSignal: activeRequest.signal,
       messages: messages,
       thinkingEnabled: elements.thinking.checked,

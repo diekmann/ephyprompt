@@ -1,7 +1,7 @@
 "use strict";
 
 export const MODEL_OPTIONS = [
-  // { id: "deepseek/deepseek-v4.1-flash", label: "deepseek/deepseek-v4.1-flash Loading…", supportsImages: true },
+  // { id: "tensorx:deepseek/deepseek-v4.1-flash", provider: "tensorx", model: "deepseek/deepseek-v4.1-flash", label: "deepseek/deepseek-v4.1-flash (Bilder)", supportsImages: true, info: "$xx/1M tokens, 1M context" },
 ];
 
 export async function loadModelOptions() {
@@ -32,13 +32,13 @@ async function loadTensorXModels() {
     }
     console.log("[model-discovery loadTensorXModels]", "Model info loaded", { modelCount: models.size });
 
-    const kept = [...models.keys()].map((id) => ({ id, label: id, supportsImages: false }));
+    const kept = [...models.keys()].map((id) => ({ id: `tensorx:${id}`, provider: "tensorx", model: id, supportsImages: false }));
     kept.sort((a, b) => a.id.localeCompare(b.id));
     MODEL_OPTIONS.length = 0;
     MODEL_OPTIONS.push(...kept);
 
     for (const model of MODEL_OPTIONS) {
-      const modelInfo = models.get(model.id);
+      const modelInfo = models.get(model.model);
       const pricePerMillionTokens = modelInfo.output_cost_per_token * 1000000;
       const maxInputTokens = modelInfo.max_input_tokens;
       const tags = [
