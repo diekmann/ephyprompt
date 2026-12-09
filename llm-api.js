@@ -44,7 +44,7 @@ export async function llmChat({ provider, model, abortSignal, messages, thinking
 
   let finishReason = undefined;
   let lastChunk = null; // the most recent parsed SSE chunk; normally, the final one has API metadata, like usage information.
-  function processReceived(data) {
+  function processReceived(data) { // TODO: except for `lastChunk`, this function should be stand-alone and unit-tested for all the corner cases!
     lastChunk = data;
     const delta = data.choices?.[0]?.delta;
     if (data.choices?.[0]?.finish_reason) {

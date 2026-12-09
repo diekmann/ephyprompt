@@ -356,13 +356,27 @@ async function send(event) {
     cancelAnimationFrame(pendingFrame);
     pendingFrame = null;
     updateAssistantBubble(assistantBubble, { content: assistantText, thinking: assistantThinking, loading: false });
-    messages.push({
+    const m = {
       role: "assistant",
-      // TODO: test that OpenRouter reads the thinking (re-do old test from history, random number).
-      // TODO: test that Mistral reads the thinking.
-      reasoning_content: assistantThinking,  // echo back the thinking, not all models seem to respect this.
+      // Also echo back the thinking, not all models seem to respect this.
       content: [{ type: "text", text: assistantText }]
-    });
+    };
+    // TODO: This spagehtti code needs to be upstreamed.
+    switch (modelConfig.provider) {
+      case "tensorx":
+      case "openrouter":
+        // TODO: test that OpenRouter reads the thinking (re-do old test from history, random number).
+        m.reasoning_content = assistantThinking
+        break;
+      case "mistral":
+        // replaying the ThinkCunk is mandatory for Mistral https://docs.mistral.ai/inference/conversations/reasoning
+        // TODO: test that Mistral reads the thinking.
+        m.content = [{ type: "thinking", thinking: [{ type: "text", text: assistantThinking }] }, ...m.content];
+        break;
+      default:
+        throw new Error(`Unsupported provider: ${modelConfig.provider}`);
+    }
+    messages.push(m);
   } catch (error) {
     cancelAnimationFrame(pendingFrame);
     pendingFrame = null;
@@ -373,7 +387,7 @@ async function send(event) {
     setSendButtonReceiving(false);
     assistantBubble.bubble.scrollIntoView({ behavior: "auto", block: "end" });
   }
-  console.log(messages);
+  console.log("[ephyprompt]", "messages", messages);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
