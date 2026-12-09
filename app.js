@@ -370,7 +370,6 @@ async function send(event) {
         break;
       case "mistral":
         // replaying the ThinkCunk is mandatory for Mistral https://docs.mistral.ai/inference/conversations/reasoning
-        // TODO: test that Mistral reads the thinking.
         m.content = [{ type: "thinking", thinking: [{ type: "text", text: assistantThinking }] }, ...m.content];
         break;
       default:
