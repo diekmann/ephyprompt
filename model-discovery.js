@@ -4,31 +4,33 @@ export const MODEL_OPTIONS = [
   { id: "deepseek/deepseek-v4.1-flash", label: "deepseek/deepseek-v4.1-flash Loading…", supportsImages: true },
 ];
 
-async function fetchJsonArray(path) {
-  const response = await fetch(path, { headers: { "X-Ephy-Provider": "tensorx" } });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
-  }
-  const payload = await response.json();
-  if (!Array.isArray(payload?.data)) {
-    throw new Error(`unexpected response shape from ${path}`);
-  }
-  return payload.data;
+export async function loadModelOptions() {
+  await loadTensorXModels();
 }
 
-export async function loadModelOptions() {
+async function loadTensorXModels() {
   const models = new Map();
   try {
-    for (const entry of await fetchJsonArray("/v1/model/info")) { // model_name can appear more than once; keep the first entry per name.
+    const response = await fetch("/v1/model/info", { headers: { "X-Ephy-Provider": "tensorx" } });
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+    }
+    const payload = await response.json();
+    if (!Array.isArray(payload?.data)) {
+      throw new Error(`unexpected response shape from ${path}`);
+    }
+    const tensorXModels = payload.data;
+
+    for (const entry of tensorXModels) { // model_name can appear more than once; keep the first entry per name.
       if (entry?.model_name && !models.has(entry.model_name)) {
         if (entry.model_info?.mode !== "chat") {
-          console.log(`[model-discovery] Filtering out non-chat model: ${entry.model_name}`, entry.model_info?.mode ?? "(No model mode available)");
+          console.log(`[model-discovery loadTensorXModels] Filtering out non-chat model: ${entry.model_name}`, entry.model_info?.mode ?? "(No model mode available)");
           continue;
         }
         models.set(entry.model_name, entry.model_info ?? {});
       }
     }
-    console.log("[model-discovery]", "Model info loaded", { modelCount: models.size });
+    console.log("[model-discovery loadTensorXModels]", "Model info loaded", { modelCount: models.size });
 
     const kept = [...models.keys()].map((id) => ({ id, label: id, supportsImages: false }));
     kept.sort((a, b) => a.id.localeCompare(b.id));
@@ -59,7 +61,7 @@ export async function loadModelOptions() {
       model.info = `$${pricePerMillionTokens.toFixed(2)}/1M tokens, ${context} context`;
     }
   } catch (error) {
-    console.error("[model-discovery]", `Failed to load model info ${error.message}`, { error: error });
-    alert(`[model-discovery] Failed to load model info: ${error.message}`);
+    console.error("[model-discovery loadTensorXModels]", `Failed to load model info ${error.message}`, { error: error });
+    alert(`[model-discovery loadTensorXModels] Failed to load model info: ${error.message}`);
   }
 }

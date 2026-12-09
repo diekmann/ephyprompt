@@ -13,15 +13,20 @@ import argparse
 
 PROVIDERS = {}
 
-TENSORX_API_KEY = os.environ.get("TENSORX_API_KEY", "").strip()
-if TENSORX_API_KEY:
+if TENSORX_API_KEY := os.environ.get("TENSORX_API_KEY"):
     PROVIDERS["tensorx"] = {
         "api_key": TENSORX_API_KEY,
         "url": "https://api.tensorx.ai"  # good old OpenAI-compatible Chat Completions API 
     }
+if OPENROUTER_API_KEY := os.environ.get("OPENROUTER_API_KEY"):
+    PROVIDERS["openrouter"] = {
+        "api_key": OPENROUTER_API_KEY,
+        "url": "https://eu.openrouter.ai/api"
+        # TODO: ZDR enforcement via extra headers
+    }
 
 if len(PROVIDERS) == 0:
-    raise ValueError("At least one provider API key, such as TENSORX_API_KEY, must be set via environment variables.")
+    raise ValueError("At least one provider API key, such as TENSORX_API_KEY, OPENROUTER_API_KEY, must be set via environment variables.")
 
 flag_parser = argparse.ArgumentParser()
 flag_parser.add_argument("--startup-config", type=str, default="startup-config.js", help="Startup configuration file")
