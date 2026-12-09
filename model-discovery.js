@@ -7,6 +7,7 @@ export const MODEL_OPTIONS = [
 export async function loadModelOptions() {
   await loadTensorXModels();
   loadOpenRouterModels();
+  loadMistralModels();
 }
 
 async function loadTensorXModels() {
@@ -92,4 +93,22 @@ function loadOpenRouterModels() {
       supportsImages: false,
       info: "probably cheap, 131k context",
     });
+}
+
+function loadMistralModels() {
+  MODEL_OPTIONS.push({
+    id: "mistral:mistral-large-4",
+    provider: "mistral",
+    model: "mistral-large-4",
+    label: "mistral:mistral-large-4",
+    supportsImages: true,
+    info: "1M context",
+  },{
+    id: "mistral:mistral-small-latest",
+    provider: "mistral",
+    model: "mistral-small-latest",
+    label: "mistral:mistral-small-latest",
+    supportsImages: true,
+    info: "256k context",
+  });
 }

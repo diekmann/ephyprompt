@@ -358,6 +358,8 @@ async function send(event) {
     updateAssistantBubble(assistantBubble, { content: assistantText, thinking: assistantThinking, loading: false });
     messages.push({
       role: "assistant",
+      // TODO: test that OpenRouter reads the thinking (re-do old test from history, random number).
+      // TODO: test that Mistral reads the thinking.
       reasoning_content: assistantThinking,  // echo back the thinking, not all models seem to respect this.
       content: [{ type: "text", text: assistantText }]
     });

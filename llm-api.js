@@ -1,6 +1,21 @@
 "use strict";
 
 export async function llmChat({ provider, model, abortSignal, messages, thinkingEnabled, addResponse }) {
+  let addThinking;
+  // TODO: This spagehtti code needs to be upstreamed.
+  switch (provider) {
+    case "tensorx":
+      addThinking = { chat_template_kwargs: { enable_thinking: thinkingEnabled, thinking: thinkingEnabled } } // TODO: This is TensorX-style
+      break;
+    case "openrouter":
+      addThinking = { reasoning: { enabled: thinkingEnabled } } // TODO: This is OpenRouter-style
+      break;
+    case "mistral":
+      addThinking = { reasoning_effort: thinkingEnabled ? "high" : "none" } //https://docs.mistral.ai/inference/conversations/reasoning
+      break; // TODO: Mistral-style thinking is not yet implemented
+    default:
+      throw new Error(`Unsupported provider: ${provider}`);
+  }
   const response = await fetch("/v1/chat/completions", {
     method: "POST",
     signal: abortSignal,
@@ -13,8 +28,7 @@ export async function llmChat({ provider, model, abortSignal, messages, thinking
       model: model,
       messages: messages,
       stream: true,
-      chat_template_kwargs: { enable_thinking: thinkingEnabled, thinking: thinkingEnabled }, // TODO: This is TensorX-style
-      reasoning: { enabled: thinkingEnabled } // TODO: This is OpenRouter-style
+      ...addThinking
     })
   });
   console.log(`[llmapi ${provider}]`, "Received response", { status: response.status, ok: response.ok, contentType: response.headers.get("content-type") });
@@ -33,12 +47,36 @@ export async function llmChat({ provider, model, abortSignal, messages, thinking
   function processReceived(data) {
     lastChunk = data;
     const delta = data.choices?.[0]?.delta;
-    const thinkingDelta = delta?.reasoning_content ?? delta?.reasoning;
     if (data.choices?.[0]?.finish_reason) {
       finishReason = data.choices?.[0]?.finish_reason;
       console.log(`[llmapi ${provider}]`, "Stream finish reason", finishReason);
     }
-    addResponse({ content: delta?.content ?? "", thinking: thinkingDelta ?? "" });
+    let thinkingDelta = delta?.reasoning_content ?? delta?.reasoning; // first is TensorX-style, second is OpenRouter-style
+    let contentDelta = "";
+    if (typeof delta?.content === "string") { // TensorX, OpenRouter, Mistral
+      contentDelta = delta.content;
+    } else if (Array.isArray(delta?.content)) { // Mistral
+      thinkingDelta = "";
+      for (const item of delta.content) {
+        switch (item.type) {
+          case "thinking":
+            for (const thinkingItem of item.thinking) {
+              if (thinkingItem.type !== "text") {
+                console.warn(`[llmapi ${provider}]`, "Ignoring unknown thinkingItem type", thinkingItem.type, thinkingItem, delta.content);
+                continue;
+              }
+              thinkingDelta += thinkingItem.text;
+            }
+            break;
+          case "text": // yes, mistral-large-4 final thinking message also contains content.
+            contentDelta += item.text;
+            break;
+          default:
+            console.error(`[llmapi ${provider}]`, "Ignoring unknown content type", item.type, item);
+        }
+      }
+    }
+    addResponse({ content: contentDelta ?? "", thinking: thinkingDelta ?? "" });
   }
 
   let sseBuffer = "";

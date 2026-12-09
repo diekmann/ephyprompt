@@ -30,6 +30,13 @@ if OPENROUTER_API_KEY := os.environ.get("OPENROUTER_API_KEY"):
             #"User-Agent": "Ephyprompt", required for EU endpoint
         },
     }
+if MISTRAL_API_KEY := os.environ.get("MISTRAL_API_KEY"):
+    print("Enabling provider Mistral")
+    PROVIDERS["mistral"] = {
+        "api_key": MISTRAL_API_KEY,
+        "url": "https://api.eu.mistral.ai",
+        "additional_headers": {},
+    }
 
 if len(PROVIDERS) == 0:
     raise ValueError("At least one provider API key, such as TENSORX_API_KEY, OPENROUTER_API_KEY, must be set via environment variables.")
