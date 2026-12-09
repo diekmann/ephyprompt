@@ -12,7 +12,7 @@ With a vision model, it can handle images and whole PDFs (via brute-force, rende
 
 ## CUJs
 
-1. I can hard-code my OpenAI-compatible baseURL, (e.g., `TENSORX_URL = "https://api.tensorx.ai/v1/chat/completions"`), and pass my API key (e.g., `TENSORX_API_KEY=sk-XXX`) and start chatting. Currently hard-coded for tensorx.ai, Also tested (once) on OpenRouter.
+1. I can hard-code my OpenAI-compatible baseURL, (e.g., `TENSORX_URL = "https://api.tensorx.ai/v1/chat/completions"`), and pass my API key (e.g., `TENSORX_API_KEY=sk-XXX`) and start chatting. Currently hard-coded for tensorx.ai, Also tested (less often) on OpenRouter.
 2. I can chat with the LLM API in the web UI via the streaming chat interface.
 3. I can attach images, which are sent to the LLM API. The images and files are uploaded from my computer and sent directly to the LLM API as part of the prompt; they never leave my machine, except to the LLM API in the current chat session.
 4. I can attach even weird PDFs or scans, which get sent to the LLM as _images_.

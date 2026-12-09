@@ -14,15 +14,21 @@ import argparse
 PROVIDERS = {}
 
 if TENSORX_API_KEY := os.environ.get("TENSORX_API_KEY"):
+    print("Enabling provider TensorX")
     PROVIDERS["tensorx"] = {
         "api_key": TENSORX_API_KEY,
-        "url": "https://api.tensorx.ai"  # good old OpenAI-compatible Chat Completions API 
+        "url": "https://api.tensorx.ai", # good old OpenAI-compatible Chat Completions API
+        "additional_headers": {},
     }
 if OPENROUTER_API_KEY := os.environ.get("OPENROUTER_API_KEY"):
+    print("Enabling provider OpenRouter")
     PROVIDERS["openrouter"] = {
         "api_key": OPENROUTER_API_KEY,
-        "url": "https://eu.openrouter.ai/api"
-        # TODO: ZDR enforcement via extra headers
+        "url": "https://openrouter.ai/api", # TODO: "https://eu.openrouter.ai/api" requires a business plan.
+        "additional_headers": {
+            # TODO: ZDR enforcement via extra headers
+            #"User-Agent": "Ephyprompt", required for EU endpoint
+        },
     }
 
 if len(PROVIDERS) == 0:
@@ -165,9 +171,9 @@ class Handler(BaseHTTPRequestHandler):
         self.fwd_request(urllib.request.Request(
                 provider['url'] + path,
                 data=json.dumps(payload).encode("utf-8"),
-                headers={
+                headers=provider["additional_headers"] | {
                     "Authorization": f"Bearer {provider['api_key']}",
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
                 },
                 method="POST"
             ))

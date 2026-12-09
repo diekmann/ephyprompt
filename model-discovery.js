@@ -6,6 +6,7 @@ export const MODEL_OPTIONS = [
 
 export async function loadModelOptions() {
   await loadTensorXModels();
+  loadOpenRouterModels();
 }
 
 async function loadTensorXModels() {
@@ -67,4 +68,28 @@ async function loadTensorXModels() {
     console.error("[model-discovery loadTensorXModels]", `Failed to load model info ${error.message}`, { error: error });
     alert(`[model-discovery loadTensorXModels] Failed to load model info: ${error.message}`);
   }
+}
+
+
+function loadOpenRouterModels() {
+  // TODO:
+  // curl https://openrouter.ai/api/v1/models -H "Content-Type: application/json" -H "Authorization: Bearer ${OPENROUTER_API_KEY:?}"
+  MODEL_OPTIONS.push({
+    // curl https://openrouter.ai/api/v1/model/google/gemma-4-26b-a4b-it
+    // reasoning is off by default
+    id: "openrouter:google/gemma-4-26b-a4b-it",
+    provider: "openrouter",
+    model: "google/gemma-4-26b-a4b-it",
+    label: "openrouter:google/gemma-4-26b-a4b-it (TODO test ZDR)",
+    supportsImages: true,
+    info: "probably cheap, 262k context",
+  },
+    {
+      id: "openrouter:openai/gpt-oss-120b",
+      provider: "openrouter",
+      model: "openai/gpt-oss-120b",
+      label: "openrouter:openai/gpt-oss-120b (TODO test ZDR)",
+      supportsImages: false,
+      info: "probably cheap, 131k context",
+    });
 }
