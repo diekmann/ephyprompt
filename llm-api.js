@@ -13,7 +13,8 @@ export async function llmChat({ provider, model, abortSignal, messages, thinking
       model: model,
       messages: messages,
       stream: true,
-      chat_template_kwargs: { enable_thinking: thinkingEnabled, thinking: thinkingEnabled } // TODO: This is TensorX-style
+      chat_template_kwargs: { enable_thinking: thinkingEnabled, thinking: thinkingEnabled }, // TODO: This is TensorX-style
+      reasoning: { enabled: thinkingEnabled } // TODO: This is OpenRouter-style
     })
   });
   console.log(`[llmapi ${provider}]`, "Received response", { status: response.status, ok: response.ok, contentType: response.headers.get("content-type") });
