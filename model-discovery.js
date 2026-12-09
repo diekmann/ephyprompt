@@ -1,7 +1,7 @@
 "use strict";
 
 export const MODEL_OPTIONS = [
-  // { id: "tensorx:deepseek/deepseek-v4.1-flash", provider: "tensorx", model: "deepseek/deepseek-v4.1-flash", label: "deepseek/deepseek-v4.1-flash (Bilder)", supportsImages: true, info: "$xx/1M tokens, 1M context" },
+  // { id: "tensorx:deepseek/deepseek-v4.1-flash", provider: "tensorx", model: "deepseek/deepseek-v4.1-flash", label: "tensorx:deepseek/deepseek-v4.1-flash (Bilder)", supportsImages: true, info: "$xx/1M tokens, 1M context" },
 ];
 
 export async function loadModelOptions() {
@@ -32,8 +32,9 @@ async function loadTensorXModels() {
     }
     console.log("[model-discovery loadTensorXModels]", "Model info loaded", { modelCount: models.size });
 
+    // TODO: rewrite, initialize the object declaratively.
     const kept = [...models.keys()].map((id) => ({ id: `tensorx:${id}`, provider: "tensorx", model: id, supportsImages: false }));
-    kept.sort((a, b) => a.id.localeCompare(b.id));
+    kept.sort((a, b) => a.id.localeCompare(b.id)); // TODO: once this is a map, sort in the app.js
     MODEL_OPTIONS.length = 0;
     MODEL_OPTIONS.push(...kept);
 
