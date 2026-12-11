@@ -2,6 +2,7 @@
 
 import { loadModelOptions, MODEL_OPTIONS } from "./model-discovery.js";
 import { llmChat } from "./llm-api.js";
+import { mistralOCR } from "./ocr-api.js";
 
 const elements = {
   model: document.getElementById("model"),
@@ -12,6 +13,7 @@ const elements = {
   pdfAttachments: document.getElementById("pdf-attachments"),
   pdfStatus: document.getElementById("pdf-status"),
   pdfWidth: document.getElementById("pdf-width"),
+  useOcr: document.getElementById("use-ocr"),
   messages: document.getElementById("messages"),
   composer: document.getElementById("composer"),
   input: document.getElementById("input"),
@@ -177,8 +179,13 @@ function updateAssistantBubble(assistantBubble, { content, thinking, loading }) 
 async function handleTextSelected() {
   const files = Array.from(elements.textAttachments.files || []);
   const picked = await Promise.all(files.map(async (file) => ({ name: file.name, content: await file.text() }))); // may contain gibberish on non-text files.
+  addTextToPendingContent(picked);
+  elements.textAttachments.value = "";
+}
+
+function addTextToPendingContent(nameDataURLPairs) {
   const content = [];
-  for (const attachment of picked) {
+  for (const attachment of nameDataURLPairs) {
     content.push({
       type: "text",
       text: `Filename: ${attachment.name}`
@@ -190,7 +197,6 @@ async function handleTextSelected() {
   }
   createInputBubble("user", content);
   pendingContent.push(...content);
-  elements.textAttachments.value = "";
 }
 
 async function handleImagesSelected() {
@@ -223,6 +229,7 @@ function clearSelectedAttachments() {
 }
 
 function setPdfStatus(text, loading = false) {
+  // TODO: rewrite such that we don't re-create the loading every time. Just like updateAssistantBubble
   elements.pdfStatus.replaceChildren(text ?? "");
   if (loading) {
     const node = document.createElement("span");
@@ -283,14 +290,26 @@ async function handlePdfSelected(event) {
     if (pages.length === 0) {
       throw new Error("rasterizePDFInWorker returned no pages");
     }
+    setPdfStatus(`Rasterized ${pages.length} page${pages.length === 1 ? "" : "s"} from ${file.name} (at ${elements.pdfWidth.value} px)`);
+    console.log("[ephyprompt]", "PDF rasterized", { filename: file.name, pageCount: pages.length }, true);
 
-    addImagesToPendingContent(pages);
+    if (!elements.useOcr.checked) {
+      addImagesToPendingContent(pages);
+    } else {
+      console.log("[ephyprompt]", "Starting PDF OCR");
+      setPdfStatus(`Starting OCR…`, true);
+      for (const {name, url} of pages) {
+        console.log("[ephyprompt]", `Starting OCR for page ${name}`);
+        setPdfStatus(`OCR for ${name}…`, true);
+        const ocrResult = await mistralOCR(url);
+        addTextToPendingContent([{ name, content: ocrResult }]);
+      }
+    }
 
     setPdfStatus(`Added ${pages.length} page${pages.length === 1 ? "" : "s"} from ${file.name} (at ${elements.pdfWidth.value} px)`);
-    console.log("[ephyprompt]", "PDF rasterized", { filename: file.name, pageCount: pages.length });
   } catch (error) {
-    console.log("[ephyprompt]", "PDF rasterization failed", { error: error.message });
-    alert(`Failed to rasterize PDF: ${error.message}`);
+    console.log("[ephyprompt]", "PDF processing failed", { error: error.message });
+    alert(`Failed to process PDF: ${error.message}`);
     setPdfStatus(`failed`, false);
   } finally {
     elements.pdfAttachments.value = "";

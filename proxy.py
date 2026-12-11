@@ -66,6 +66,7 @@ STATIC_FILES = {
     "/style.css": (load_file("style.css"), "text/css; charset=utf-8", CSP_RESTRICTED),
     "/model-discovery.js": (load_file("model-discovery.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/llm-api.js": (load_file("llm-api.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
+    "/ocr-api.js": (load_file("ocr-api.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/pdf-rasterize-worker.js": (load_file("pdf-rasterize-worker.js"), "application/javascript; charset=utf-8", CSP_WORKER),
     "/app.js": (load_file("app.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/startup-config.js": (load_file(args.startup_config), "application/javascript; charset=utf-8", CSP_RESTRICTED),
@@ -74,7 +75,7 @@ STATIC_FILES = {
     "/node_modules/mupdf/dist/mupdf-wasm.wasm": (load_file("node_modules/mupdf/dist/mupdf-wasm.wasm"), "application/wasm", CSP_RESTRICTED),
 }
 
-def summarize_payload(payload, raw_body):
+def summarize_chatcompletion_payload(payload, raw_body):
     messages = payload.get("messages") or []
     return {
         **{k: v for k, v in payload.items() if k != "messages"},
@@ -151,7 +152,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         path = self.path
 
-        if path != "/v1/chat/completions":
+        if path not in ("/v1/chat/completions", "/v1/ocr"):
             self.send_error(404, "Not Found")
             return
 
@@ -167,7 +168,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(400, json.dumps({"error": str(e)}).encode("utf-8"))
             return
 
-        print(f"[proxy] will send request: {summarize_payload(payload, body)}")
+        if path == "/v1/chat/completions":
+            print(f"[proxy] will send request: {summarize_chatcompletion_payload(payload, body)}")
 
         # TODO: dedup and make fwd_request_to_provider method
         provider = self.headers.get("X-Ephy-Provider")

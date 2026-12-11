@@ -44,11 +44,15 @@
       <input type="file" id="pdf-attachments" accept="application/pdf" />
       <div id="pdf-status" class="leftbar-status-helper pdf-status" hidden></div>
     </label>
-
     <div class="leftbar-status-helper">
       PDF rasterization width (px):
       <input type="text" id="pdf-width" value="640" autocomplete="off" />
     </div>
+
+    <label class="checkbox">
+      <input type="checkbox" id="use-ocr" />
+      <span>Use Mistral OCR</span>
+    </label>
   </aside>
 
   <main class="chat">
@@ -61,4 +65,5 @@
   <script src="/startup-config.js"></script>
   <script type="module" src="/app.js"></script>
 </body>
+
 </html>
