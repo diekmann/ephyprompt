@@ -14,6 +14,7 @@ const elements = {
   pdfStatus: document.getElementById("pdf-status"),
   pdfWidth: document.getElementById("pdf-width"),
   useOcr: document.getElementById("use-ocr"),
+  downloadChatLink: document.getElementById("download-chat-link"),
   messages: document.getElementById("messages"),
   composer: document.getElementById("composer"),
   input: document.getElementById("input"),
@@ -47,7 +48,6 @@ function updateModelControls() {
 
 const messages = [];
 const pendingContent = []; // content that has been added but not yet sent.
-// TODO: add possibility to download entire conversation (messages, pending content).
 
 let activeRequest = null;
 
@@ -440,6 +440,13 @@ document.addEventListener("DOMContentLoaded", () => {
         send(event);
       }
     }
+  });
+
+  elements.downloadChatLink.addEventListener("click", () => {
+    const fullChat = pendingContent.length
+      ? [...messages, { role: "user", content: [...pendingContent] }]
+      : [...messages];
+    elements.downloadChatLink.href = URL.createObjectURL(new Blob([JSON.stringify(fullChat, null, 2)], { type: "text/plain;charset=utf-8" }));
   });
 
   const startupMessages = window.EPHYPROMPT_STARTUP_MESSAGES ?? [];
