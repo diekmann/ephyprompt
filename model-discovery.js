@@ -5,9 +5,11 @@ export const MODEL_OPTIONS = [
 ];
 
 export async function loadModelOptions() {
-  await loadTensorXModels();
-  loadOpenRouterModels();
-  loadMistralModels();
+  MODEL_OPTIONS.push(
+    ...await loadTensorXModels(),
+    ...loadOpenRouterModels(),
+    ...loadMistralModels(),
+  )
 }
 
 async function loadTensorXModels() {
@@ -64,7 +66,7 @@ async function loadTensorXModels() {
     }
 
     models.sort((a, b) => a.id.localeCompare(b.id)); // TODO: once this is a map, sort in the app.js
-    MODEL_OPTIONS.push(...models);
+    return models;
   } catch (error) {
     console.error("[model-discovery loadTensorXModels]", `Failed to load model info ${error.message}`, { error: error });
     alert(`[model-discovery loadTensorXModels] Failed to load model info: ${error.message}`);
@@ -75,7 +77,7 @@ async function loadTensorXModels() {
 function loadOpenRouterModels() {
   // TODO:
   // curl https://openrouter.ai/api/v1/models -H "Content-Type: application/json" -H "Authorization: Bearer ${OPENROUTER_API_KEY:?}"
-  MODEL_OPTIONS.push({
+  return [{
     // curl https://openrouter.ai/api/v1/model/google/gemma-4-26b-a4b-it
     // reasoning is off by default
     id: "openrouter:google/gemma-4-26b-a4b-it",
@@ -84,37 +86,37 @@ function loadOpenRouterModels() {
     label: "openrouter:google/gemma-4-26b-a4b-it (TODO test ZDR)",
     supportsImages: true,
     info: "probably cheap, 262k context",
-  },{
-      id: "openrouter:openai/gpt-oss-120b",
-      provider: "openrouter",
-      model: "openai/gpt-oss-120b",
-      label: "openrouter:openai/gpt-oss-120b (TODO test ZDR)",
-      supportsImages: false,
-      info: "probably cheap, 131k context",
-    },{
-      id: "openrouter:qwen/qwen4-35b-a3b",
-      provider: "openrouter",
-      model: "qwen/qwen4-35b-a3b",
-      label: "openrouter:qwen/qwen4-35b-a3b (TODO test ZDR)",
-      supportsImages: true,
-      info: "cheap, 1M context",
-    });
+  }, {
+    id: "openrouter:openai/gpt-oss-120b",
+    provider: "openrouter",
+    model: "openai/gpt-oss-120b",
+    label: "openrouter:openai/gpt-oss-120b (TODO test ZDR)",
+    supportsImages: false,
+    info: "probably cheap, 131k context",
+  }, {
+    id: "openrouter:qwen/qwen4-35b-a3b",
+    provider: "openrouter",
+    model: "qwen/qwen4-35b-a3b",
+    label: "openrouter:qwen/qwen4-35b-a3b (TODO test ZDR)",
+    supportsImages: true,
+    info: "cheap, 1M context",
+  }];
 }
 
 function loadMistralModels() {
-  MODEL_OPTIONS.push({
+  return [{
     id: "mistral:mistral-large-4",
     provider: "mistral",
     model: "mistral-large-4",
     label: "mistral:mistral-large-4",
     supportsImages: true,
     info: "1M context",
-  },{
+  }, {
     id: "mistral:mistral-small-latest",
     provider: "mistral",
     model: "mistral-small-latest",
     label: "mistral:mistral-small-latest",
     supportsImages: true,
     info: "256k context",
-  });
+  }];
 }
