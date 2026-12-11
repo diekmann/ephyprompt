@@ -397,8 +397,8 @@ async function send(event) {
     // TODO: This spagehtti code needs to be upstreamed.
     switch (modelConfig.provider) {
       case "tensorx":
-        m.reasoning_content = assistantThinking
       case "openrouter":
+        // reasoning_content also works on tensorx and openrouter
         m.reasoning = assistantThinking
         break;
       case "mistral":
