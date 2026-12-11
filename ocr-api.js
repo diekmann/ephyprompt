@@ -13,7 +13,7 @@ export async function mistralOCR(imageDataUrl) {
         "type": "image_url",
         "image_url": imageDataUrl
       },
-      "model": "mistral-ocr-3", // TODO: use newer better more expensive "mistral-ocr-4-1",
+      "model": "mistral-ocr-3", // TODO: use newer better more expensive "mistral-ocr-4-1". This needs to be selectable!
       // "confidence_scores_granularity": "page",
       "document_annotation_format": {
         "type": "json_schema",

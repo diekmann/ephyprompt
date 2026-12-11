@@ -78,19 +78,7 @@ function createInputBubble(role, content) {
   for (const item of content) {
     switch (true) {
       case item.type === "text" && item._hidden_only_render_abbreviated: {
-        // TODO: factor out like imagePreviewLink
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(new Blob([item.text], { type: "text/plain;charset=utf-8" }));
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.className = `attachment-chip`;
-        link.textContent = item.text.substring(0, 80) + (item.text.length > 80 ? "..." : "");
-
-        const pre = document.createElement("pre");
-        pre.className = "text-preview";
-        pre.textContent = item.text;
-        link.appendChild(pre);
-
+        const link = textPreviewLink(item.text)
         body.appendChild(link);
         break;
       }
@@ -111,6 +99,23 @@ function createInputBubble(role, content) {
   bubble.appendChild(body);
   elements.messages.appendChild(bubble);
   bubble.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+
+
+function textPreviewLink(text) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.className = `attachment-chip`;
+  link.textContent = text.substring(0, 80) + (text.length > 80 ? "..." : "");
+
+  const pre = document.createElement("pre");
+  pre.className = "text-preview";
+  pre.textContent = text;
+
+  link.appendChild(pre);
+  return link;
 }
 
 // browsers don't like navigating to data URLs, so also show the image in-place.
