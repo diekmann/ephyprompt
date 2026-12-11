@@ -7,8 +7,8 @@ export const MODEL_OPTIONS = [
 export async function loadModelOptions() {
   MODEL_OPTIONS.push(
     ...await loadTensorXModels(),
-    ...loadOpenRouterModels(),
-    ...loadMistralModels(),
+    ...await loadOpenRouterModels(),
+    ...await loadMistralModels(),
   )
 }
 
@@ -74,7 +74,7 @@ async function loadTensorXModels() {
 }
 
 
-function loadOpenRouterModels() {
+async function loadOpenRouterModels() {
   // TODO:
   // curl https://openrouter.ai/api/v1/models -H "Content-Type: application/json" -H "Authorization: Bearer ${OPENROUTER_API_KEY:?}"
   return [{
@@ -103,7 +103,7 @@ function loadOpenRouterModels() {
   }];
 }
 
-function loadMistralModels() {
+async function loadMistralModels() {
   return [{
     id: "mistral:mistral-large-4",
     provider: "mistral",
