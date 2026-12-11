@@ -1,28 +1,10 @@
 "use strict";
 
-export const MODEL_OPTIONS = [
-  // { id: "tensorx:deepseek/deepseek-v4.1-flash", provider: "tensorx", model: "deepseek/deepseek-v4.1-flash", label: "tensorx:deepseek/deepseek-v4.1-flash (Bilder)", supportsImages: true, info: "$xx/1M tokens, 1M context" },
-];
+// Models must be like
+// { id: "tensorx:deepseek/deepseek-v4.1-flash", provider: "tensorx", model: "deepseek/deepseek-v4.1-flash", label: "tensorx:deepseek/deepseek-v4.1-flash (Bilder)", supportsImages: true, info: "$xx/1M tokens, 1M context" },
 
-export async function loadModelOptions() {
-  const loaders = [
-    loadTensorXModels,
-    loadOpenRouterModels,
-    loadMistralModels,
-  ];
 
-  const settled = await Promise.allSettled(loaders.map(f => Promise.try(f)));
-  for (const [i, result] of settled.entries()) {
-    if (result.status === 'fulfilled') {
-      MODEL_OPTIONS.push(...result.value);
-    } else {
-      console.error(`[model-discovery ${loaders[i].name}]`, `Failed to load model info ${result.reason}`);
-      alert(`[model-discovery ${loaders[i].name}] Failed to load model info ${result.reason}`);
-    }
-  }
-}
-
-async function loadTensorXModels() {
+export async function loadTensorx() {
   const rawModels = new Map();
   const response = await fetch("/v1/model/info", { headers: { "X-Ephy-Provider": "tensorx" } });
   if (!response.ok) {
@@ -79,7 +61,7 @@ async function loadTensorXModels() {
 }
 
 
-async function loadOpenRouterModels() {
+export async function loadOpenrouter() {
   // TODO:
   // curl https://openrouter.ai/api/v1/models -H "Content-Type: application/json" -H "Authorization: Bearer ${OPENROUTER_API_KEY:?}"
   return [{
@@ -108,7 +90,7 @@ async function loadOpenRouterModels() {
   }];
 }
 
-async function loadMistralModels() {
+export async function loadMistral() {
   return [{
     id: "mistral:mistral-large-4",
     provider: "mistral",

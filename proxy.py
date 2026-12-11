@@ -39,7 +39,28 @@ if MISTRAL_API_KEY := os.environ.get("MISTRAL_API_KEY"):
     }
 
 if len(PROVIDERS) == 0:
-    raise ValueError("At least one provider API key, such as TENSORX_API_KEY, OPENROUTER_API_KEY, must be set via environment variables.")
+    raise ValueError("At least one provider API key, such as TENSORX_API_KEY, OPENROUTER_API_KEY, MISTRAL_API_KEY must be set via environment variables.")
+
+# Auto-generated JavaScript, based on available API keys.
+_PROVIDER_LOADERS = ["load"+k.capitalize() for k in PROVIDERS.keys()]
+MODEL_DISCOVERY_JS=r'''"use strict";
+
+import {'''+", ".join(_PROVIDER_LOADERS)+r'''} from "./provider-model-discovery.js";
+
+export const MODEL_OPTIONS = [];
+export async function loadModelOptions() {
+  const loaders = ['''+", ".join(_PROVIDER_LOADERS)+'''];
+  const settled = await Promise.allSettled(loaders.map(f => Promise.try(f)));
+  for (const [i, result] of settled.entries()) {
+    if (result.status === 'fulfilled') {
+      MODEL_OPTIONS.push(...result.value);
+    } else {
+      console.error(`[model-discovery ${loaders[i].name}]`, `Failed to load model info ${result.reason}`);
+      alert(`[model-discovery ${loaders[i].name}] Failed to load model info ${result.reason}`);
+    }
+  }
+}
+'''
 
 flag_parser = argparse.ArgumentParser()
 flag_parser.add_argument("--startup-config", type=str, default="startup-config.js", help="Startup configuration file")
@@ -64,8 +85,8 @@ STATIC_FILES = {
     "/ephyprompt.html": (load_file("ephyprompt.html"), "text/html; charset=utf-8", CSP_MAIN),
     "/favicon.ico": (load_file("favicon.ico"), "image/x-icon", CSP_RESTRICTED),
     "/style.css": (load_file("style.css"), "text/css; charset=utf-8", CSP_RESTRICTED),
-    "/model-discovery.js": (load_file("model-discovery.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
-    # TODO: auto-generate model-discovery here, based on PROVIDERS. Move actual model-discovery.js to provider-model-discovery.js library.
+    "/provider-model-discovery.js": (load_file("provider-model-discovery.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
+    "/model-discovery.js": (MODEL_DISCOVERY_JS.encode(), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/llm-api.js": (load_file("llm-api.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/ocr-api.js": (load_file("ocr-api.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/pdf-rasterize-worker.js": (load_file("pdf-rasterize-worker.js"), "application/javascript; charset=utf-8", CSP_WORKER),
