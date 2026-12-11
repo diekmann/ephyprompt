@@ -77,10 +77,20 @@ function createInputBubble(role, content) {
   for (const item of content) {
     switch (true) {
       case item.type === "text" && item._hidden_only_render_abbreviated: {
-        const text = document.createElement("div");
-        text.className = "attachment-chip";
-        text.textContent = item.text.substring(0, 80) + (item.text.length > 80 ? "..." : "");
-        body.appendChild(text);
+        // TODO: factor out like imagePreviewLink
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([item.text], { type: "text/plain;charset=utf-8" }));
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = `attachment-chip`;
+        link.textContent = item.text.substring(0, 80) + (item.text.length > 80 ? "..." : "");
+
+        const pre = document.createElement("pre");
+        pre.className = "text-preview";
+        pre.textContent = item.text;
+        link.appendChild(pre);
+
+        body.appendChild(link);
         break;
       }
       case item.type === "text": {
@@ -298,7 +308,7 @@ async function handlePdfSelected(event) {
     } else {
       console.log("[ephyprompt]", "Starting PDF OCR");
       setPdfStatus(`Starting OCR…`, true);
-      for (const {name, url} of pages) {
+      for (const { name, url } of pages) {
         console.log("[ephyprompt]", `Starting OCR for page ${name}`);
         setPdfStatus(`OCR for ${name}…`, true);
         // TODO: process around 100 in parallel.

@@ -105,6 +105,32 @@ button {
 .attachment-chip:hover img {
     display: block;
 }
+.attachment-chip .text-preview {
+    display: none;
+    position: absolute;
+    top: 100%;
+    z-index: 1000;
+    right: 0;
+    margin-top: 4px;
+    max-width: min(640px, 90vw);
+    max-height: 50vh;
+    overflow: auto;
+    padding: 8px 10px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+    text-align: left;
+}
+.attachment-chip:hover .text-preview {
+    display: block;
+}
 
 .checkbox {
     display: flex;

@@ -54,6 +54,6 @@ export async function mistralOCR(imageDataUrl) {
     throw new Error(`Expected 1 page, got ${json.pages.length}`);
   }
   const ocr = json.pages[0].markdown;
-  const ocrAnnotations = json.pages[0].document_annotation;
+  const ocrAnnotations = json.document_annotation;
   return ocr + "\n\n" + ocrAnnotations;
 }
