@@ -258,7 +258,7 @@ function fileToDataUrl(file) {
   });
 }
 
-let pdfRasterizeWorker = null; // Lazy loading.
+let pdfRasterizeWorker = null; // Lazy loading. // TODO: could this be a property of the rasterizePDFInWorker Function object?
 const trustedTypesPolicy = trustedTypes.createPolicy("pdf-worker", { createScriptURL: (url) => "pdf-rasterize-worker.js" });
 async function rasterizePDFInWorker(arrayBuffer, filename, width) {
   if (!pdfRasterizeWorker) {

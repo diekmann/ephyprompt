@@ -6,7 +6,7 @@ export async function mistralOCR(imageDataUrl) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-Ephy-Provider": "mistral", // TODO needed? Checked in proxy.py
+      "X-Ephy-Provider": "mistral",
     },
     body: JSON.stringify({
       "document": {
