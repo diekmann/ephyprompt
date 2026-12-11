@@ -47,6 +47,7 @@ function updateModelControls() {
 
 const messages = [];
 const pendingContent = []; // content that has been added but not yet sent.
+// TODO: add possibility to download entire conversation (messages, pending content).
 
 let activeRequest = null;
 
