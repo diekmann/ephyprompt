@@ -76,21 +76,19 @@ function createInputBubble(role, content) {
   const body = document.createElement("div");
 
   for (const item of content) {
-    switch (true) {
-      case item.type === "text" && item._hidden_only_render_abbreviated: {
-        const link = textPreviewLink(item.text)
-        body.appendChild(link);
+    switch (item.type) {
+      case "text": {
+        if (item._hidden_only_render_abbreviated) {
+          body.appendChild(textPreviewLink(item.text));
+        } else {
+          const text = document.createElement("div");
+          text.textContent = item.text;
+          body.appendChild(text);
+        }
         break;
       }
-      case item.type === "text": {
-        const text = document.createElement("div");
-        text.textContent = item.text;
-        body.appendChild(text);
-        break;
-      }
-      case item.type === "image_url": {
-        const link = imagePreviewLink(item.image_url.url, "🖼️ View image");
-        body.appendChild(link);
+      case "image_url": {
+        body.appendChild(imagePreviewLink(item.image_url.url, "🖼️ View image"));
         break;
       }
     }
