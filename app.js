@@ -301,6 +301,7 @@ async function handlePdfSelected(event) {
       for (const {name, url} of pages) {
         console.log("[ephyprompt]", `Starting OCR for page ${name}`);
         setPdfStatus(`OCR for ${name}…`, true);
+        // TODO: process around 100 in parallel.
         const ocrResult = await mistralOCR(url);
         addTextToPendingContent([{ name, content: ocrResult }]);
       }
