@@ -423,7 +423,10 @@ document.addEventListener("DOMContentLoaded", () => {
   console.log("Ephyprompt starting");
   clearSelectedAttachments(); // clear browser trying to restore upload (firefox)
 
-  loadModelOptions().then(() => { renderModelOptions(); });
+  loadModelOptions().then(() => {
+    renderModelOptions();
+    // TODO: startup-config should allow selecting the default model.
+  });
   elements.model.addEventListener("change", updateModelControls);
   elements.textAttachments.addEventListener("change", handleTextSelected);
   elements.imageAttachments.addEventListener("change", handleImagesSelected);
