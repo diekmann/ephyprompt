@@ -3,6 +3,17 @@
 // Models must be like
 // { id: "tensorx:deepseek/deepseek-v4.1-flash", provider: "tensorx", model: "deepseek/deepseek-v4.1-flash", label: "tensorx:deepseek/deepseek-v4.1-flash (Bilder)", supportsImages: true, info: "$xx/1M tokens, 1M context" },
 
+export async function loadAll(globalModels, loaders) {
+  const settled = await Promise.allSettled(loaders.map(f => Promise.try(f)));
+  for (const [i, result] of settled.entries()) {
+    if (result.status === 'fulfilled') {
+      globalModels.push(...result.value);
+    } else {
+      console.error(`[model-discovery ${loaders[i].name}]`, `Failed to load model info ${result.reason}`);
+      alert(`[model-discovery ${loaders[i].name}] Failed to load model info ${result.reason}`);
+    }
+  }
+}
 
 export async function loadTensorx() {
   const rawModels = new Map();

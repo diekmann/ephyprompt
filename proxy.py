@@ -45,20 +45,11 @@ if len(PROVIDERS) == 0:
 _PROVIDER_LOADERS = ["load"+k.capitalize() for k in PROVIDERS.keys()]
 MODEL_DISCOVERY_JS=r'''"use strict";
 
-import {'''+", ".join(_PROVIDER_LOADERS)+r'''} from "./provider-model-discovery.js";
+import {loadAll, '''+", ".join(_PROVIDER_LOADERS)+r'''} from "./provider-model-discovery.js";
 
 export const MODEL_OPTIONS = [];
 export async function loadModelOptions() {
-  const loaders = ['''+", ".join(_PROVIDER_LOADERS)+'''];
-  const settled = await Promise.allSettled(loaders.map(f => Promise.try(f)));
-  for (const [i, result] of settled.entries()) {
-    if (result.status === 'fulfilled') {
-      MODEL_OPTIONS.push(...result.value);
-    } else {
-      console.error(`[model-discovery ${loaders[i].name}]`, `Failed to load model info ${result.reason}`);
-      alert(`[model-discovery ${loaders[i].name}] Failed to load model info ${result.reason}`);
-    }
-  }
+  await loadAll(MODEL_OPTIONS, ['''+", ".join(_PROVIDER_LOADERS)+'''])
 }
 '''
 
