@@ -57,3 +57,5 @@ export async function mistralOCR(imageDataUrl) {
   const ocrAnnotations = json.document_annotation;
   return ocr + "\n\n" + ocrAnnotations;
 }
+
+// TODO: generalize OCR and also do some cheap TensorX QWEN Vision LLM OCR
