@@ -30,7 +30,9 @@ function renderModelOptions() {
   for (const [modelID, modelInfo] of MODEL_OPTIONS) {
     elements.model.append(new Option(modelInfo.label, modelID));
   }
-  //TODO: select default as elements.model.value = modelID;
+  if (EPHYPROMPT_DEFAULT_MODEL) {
+    elements.model.value = EPHYPROMPT_DEFAULT_MODEL;
+  }
   updateModelControls();
 }
 
@@ -426,10 +428,7 @@ document.addEventListener("DOMContentLoaded", () => {
   console.log("Ephyprompt starting");
   clearSelectedAttachments(); // clear browser trying to restore upload (firefox)
 
-  loadModelOptions().then(() => {
-    renderModelOptions();
-    // TODO: startup-config should allow selecting the default model.
-  });
+  loadModelOptions().then(() => renderModelOptions());
   elements.model.addEventListener("change", updateModelControls);
   elements.textAttachments.addEventListener("change", handleTextSelected);
   elements.imageAttachments.addEventListener("change", handleImagesSelected);
