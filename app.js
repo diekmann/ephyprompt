@@ -27,10 +27,18 @@ function renderModelOptions() {
     return;
   }
   elements.model.replaceChildren();
+  let currentProviderGroup;
+  let prevProvider; // assumes MODEL_OPTIONS providers are populated sequentially.
   for (const [modelID, modelInfo] of MODEL_OPTIONS) {
-    elements.model.append(new Option(modelInfo.label, modelID));
+    if (modelInfo.provider !== prevProvider) {
+      currentProviderGroup = document.createElement("optgroup");
+      currentProviderGroup.label = modelInfo.provider;
+      elements.model.append(currentProviderGroup);
+      prevProvider = modelInfo.provider;
+    }
+    currentProviderGroup.append(new Option(modelInfo.label, modelID));
   }
-  if (EPHYPROMPT_DEFAULT_MODEL) {
+  if (EPHYPROMPT_DEFAULT_MODEL && MODEL_OPTIONS.has(EPHYPROMPT_DEFAULT_MODEL)) {
     elements.model.value = EPHYPROMPT_DEFAULT_MODEL;
   }
   updateModelControls();
