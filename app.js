@@ -23,19 +23,19 @@ const elements = {
 
 
 function renderModelOptions() {
-  if (!MODEL_OPTIONS.length) {
+  if (MODEL_OPTIONS.size === 0) {
     return;
   }
   elements.model.replaceChildren();
-  for (const model of MODEL_OPTIONS) {
-    elements.model.append(new Option(model.label, model.id));
+  for (const [modelID, modelInfo] of MODEL_OPTIONS) {
+    elements.model.append(new Option(modelInfo.label, modelID));
   }
-  elements.model.value = MODEL_OPTIONS[0].id;
+  //TODO: select default as elements.model.value = modelID;
   updateModelControls();
 }
 
 function updateModelControls() {
-  const model = MODEL_OPTIONS.find((entry) => entry.id === elements.model.value);
+  const model = MODEL_OPTIONS.get(elements.model.value);
   elements.modelInfo.textContent = model?.info || "";
 
   const supportsImages = Boolean(model?.supportsImages);
@@ -283,7 +283,7 @@ async function handlePdfSelected(event) {
   const file = event.target.files?.[0];
   if (!file) return;
 
-  const modelConfig = MODEL_OPTIONS.find((entry) => entry.id === elements.model.value); // TODO: MODEL_OPTIONS should be a map!
+  const modelConfig = MODEL_OPTIONS.get(elements.model.value);
   if (!modelConfig?.supportsImages) {
     alert("The selected model does not support image uploads.");
     elements.pdfAttachments.value = "";
@@ -343,7 +343,7 @@ async function send(event) {
     return;
   }
 
-  const modelConfig = MODEL_OPTIONS.find((entry) => entry.id === elements.model.value); // TODO: MODEL_OPTIONS should be a map!
+  const modelConfig = MODEL_OPTIONS.get(elements.model.value);
 
   const textContent = [{
     type: "text",

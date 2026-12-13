@@ -47,7 +47,7 @@ MODEL_DISCOVERY_JS=r'''"use strict";
 
 import {loadAll, '''+", ".join(_PROVIDER_LOADERS)+r'''} from "./provider-model-discovery.js";
 
-export const MODEL_OPTIONS = [];
+export const MODEL_OPTIONS = new Map();
 export async function loadModelOptions() {
   await loadAll(MODEL_OPTIONS, ['''+", ".join(_PROVIDER_LOADERS)+'''])
 }
