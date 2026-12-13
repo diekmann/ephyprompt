@@ -26,18 +26,18 @@ function renderModelOptions() {
   if (MODEL_OPTIONS.size === 0) {
     return;
   }
-  elements.model.replaceChildren();
-  let currentProviderGroup;
-  let prevProvider; // assumes MODEL_OPTIONS providers are populated sequentially.
-  for (const [modelID, modelInfo] of MODEL_OPTIONS) {
-    if (modelInfo.provider !== prevProvider) {
-      currentProviderGroup = document.createElement("optgroup");
-      currentProviderGroup.label = modelInfo.provider;
-      elements.model.append(currentProviderGroup);
-      prevProvider = modelInfo.provider;
+  const byProvider = Map.groupBy(MODEL_OPTIONS, ([modelID, modelInfo]) => modelInfo.provider);
+  const optgroups = [];
+  for (const [provider, models] of byProvider) {
+    const providerGroup = document.createElement("optgroup");
+    providerGroup.label = provider;
+    optgroups.push(providerGroup);
+    for (const [modelID, modelInfo] of models) {
+      providerGroup.append(new Option(modelInfo.label, modelID));
     }
-    currentProviderGroup.append(new Option(modelInfo.label, modelID));
   }
+  elements.model.replaceChildren(...optgroups);
+
   if (EPHYPROMPT_DEFAULT_MODEL && MODEL_OPTIONS.has(EPHYPROMPT_DEFAULT_MODEL)) {
     elements.model.value = EPHYPROMPT_DEFAULT_MODEL;
   }
