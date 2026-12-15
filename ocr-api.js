@@ -6,12 +6,14 @@ export async function doOCR(orcprovider, imageDataUrl) {
       return await mistralOCR("mistral-ocr-3", imageDataUrl);
     case "mistral:mistral-ocr-4-1":
       return await mistralOCR("mistral-ocr-4-1", imageDataUrl);
+    case "tensorx:qwen/qwen4-35b-a3b":
+      return await vlmOCR("tensorx", "qwen/qwen4-35b-a3b", imageDataUrl);
     default:
       throw new Error(`Unsupported OCR provider: ${orcprovider}`);
   }
 }
 
-export async function mistralOCR(model, imageDataUrl) {
+async function mistralOCR(model, imageDataUrl) {
   // https://docs.mistral.ai/api/endpoint/ocr
   const response = await fetch("/v1/ocr", {
     method: "POST",
@@ -69,4 +71,64 @@ export async function mistralOCR(model, imageDataUrl) {
   return ocr + "\n\n" + ocrAnnotations;
 }
 
-// TODO: generalize OCR and also do some cheap TensorX QWEN Vision LLM OCR
+async function vlmOCR(provider, model, imageDataUrl) {
+  const response = await fetch("/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Ephy-Provider": provider,
+    },
+    body: JSON.stringify({
+      model: model,
+      messages: [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              // Loosely based on OvisOCR3 Technical Report prompts.
+              "text": "Extract all readable content from the image in natural human reading order and output the result asa single Markdown document. Transcribe all text and visual elements as standard Markdown. Preserve the original textwithout translation or paraphrasing."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Filename: bo.pdf-page-1.png"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": imageDataUrl
+              }
+            }
+          ],
+        }
+      ],
+      stream: false,
+      chat_template_kwargs: { enable_thinking: false, thinking: false } // TODO: This is TensorX-style
+    })
+  });
+  console.log(`[vlmOCR]`, "Received response", { status: response.status, ok: response.ok, contentType: response.headers.get("content-type") });
+  if (!response.ok) {
+    throw new Error(`Fetch Request failed: HTTP ${response.status}: ${await response.text()}`);
+  }
+  if (!response.headers.get("content-type").toLowerCase().startsWith("application/json")) {
+    throw new Error(`Expected JSON, got ${response.headers.get("content-type") || "missing Content-Type"}`);
+  }
+  if (!response.body) {
+    throw new Error("response body is not readable");
+  }
+  const json = await response.json();
+  console.log(`[vlmOCR]`, "Received JSON", json);
+  if (json.choices?.length !== 1) {
+    throw new Error(`Expected 1 choice, got ${json.choices.length}`);
+  }
+  if (json.choices[0].finish_reason !== "stop") {
+    throw new Error(`Expected finish_reason "stop", got ${json.choices[0].finish_reason}`);
+  }
+  const ocr = json.choices[0].message.content
+  return ocr;
+}
