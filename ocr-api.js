@@ -1,6 +1,17 @@
 "use strict";
 
-export async function mistralOCR(imageDataUrl) {
+export async function doOCR(orcprovider, imageDataUrl) {
+  switch (orcprovider) {
+    case "mistral:mistral-ocr-3":
+      return await mistralOCR("mistral-ocr-3", imageDataUrl);
+    case "mistral:mistral-ocr-4-1":
+      return await mistralOCR("mistral-ocr-4-1", imageDataUrl);
+    default:
+      throw new Error(`Unsupported OCR provider: ${orcprovider}`);
+  }
+}
+
+export async function mistralOCR(model, imageDataUrl) {
   // https://docs.mistral.ai/api/endpoint/ocr
   const response = await fetch("/v1/ocr", {
     method: "POST",
@@ -13,7 +24,7 @@ export async function mistralOCR(imageDataUrl) {
         "type": "image_url",
         "image_url": imageDataUrl
       },
-      "model": "mistral-ocr-3", // TODO: use newer better more expensive "mistral-ocr-4-1". This needs to be selectable!
+      "model": model,
       // "confidence_scores_granularity": "page",
       "document_annotation_format": {
         "type": "json_schema",

@@ -2,7 +2,7 @@
 
 import { loadModelOptions, MODEL_OPTIONS } from "./model-discovery.js";
 import { llmChat } from "./llm-api.js";
-import { mistralOCR } from "./ocr-api.js";
+import { doOCR } from "./ocr-api.js";
 
 const elements = {
   model: document.getElementById("model"),
@@ -325,7 +325,7 @@ async function handlePdfSelected(event) {
         console.log("[ephyprompt]", `Starting OCR for page ${name}`);
         setPdfStatus(`OCR for ${name}…`, true);
         // TODO: process around 100 in parallel.
-        const ocrResult = await mistralOCR(url);
+        const ocrResult = await doOCR(elements.useOcr.value, url);
         addTextToPendingContent([{ name, content: ocrResult }]);
       }
     }
