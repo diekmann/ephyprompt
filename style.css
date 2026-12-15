@@ -42,6 +42,10 @@ button {
     gap: 12px;
 }
 
+.sidebar #download-chat-link {
+    margin-top: auto;
+}
+
 .banner {
     font-size: 13px;
     line-height: 1.4;
