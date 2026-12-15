@@ -319,14 +319,15 @@ async function handlePdfSelected(event) {
     if (elements.useOcr.value === "none") {
       addImagesToPendingContent(pages);
     } else {
-      console.log("[ephyprompt]", "Starting PDF OCR");
+      const ocrProvider = elements.useOcr.value;
+      console.log("[ephyprompt]", `Starting PDF OCR for ${pages.map(p => p.name).join(", ")} using ${ocrProvider}`);
       setPdfStatus(`Starting OCR…`, true);
-      for (const { name, url } of pages) {
-        console.log("[ephyprompt]", `Starting OCR for page ${name}`);
-        setPdfStatus(`OCR for ${name}…`, true);
-        // TODO: process around 10-100 in parallel.
-        const ocrResult = await doOCR(elements.useOcr.value, url);
-        addTextToPendingContent([{ name, content: ocrResult }]);
+      const OCR_CONCURRENCY = 10;
+      for (let i = 0; i < pages.length; i += OCR_CONCURRENCY) {
+        const batch = pages.slice(i, i + OCR_CONCURRENCY);
+        setPdfStatus(`OCR for pages ${i+1}...${i+batch.length} (of ${pages.length})…`, true);
+        const texts = await Promise.all(batch.map(({ name, url }) => doOCR(ocrProvider, url)));
+        addTextToPendingContent(batch.map(({ name, url }, j) => ({ name: name, content: texts[j] })));
       }
     }
 
