@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A tiny proxy to make requests to the LLM API, since the API may not accept request from a browser due to CORS."""
 
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from collections import Counter
 import base64
 import json
@@ -11,11 +11,47 @@ import urllib.error
 import urllib.request
 import argparse
 
+PROVIDERS = {}
 
-API_URL = "https://api.tensorx.ai"  # good old OpenAI-compatible Chat Completions API
-API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
-if not API_KEY:
-    raise ValueError("OPENAI_API_KEY environment variable is not set.")
+if TENSORX_API_KEY := os.environ.get("TENSORX_API_KEY"):
+    print("Enabling provider TensorX")
+    PROVIDERS["tensorx"] = {
+        "api_key": TENSORX_API_KEY,
+        "url": "https://api.tensorx.ai", # good old OpenAI-compatible Chat Completions API
+        "additional_headers": {},
+    }
+if OPENROUTER_API_KEY := os.environ.get("OPENROUTER_API_KEY"):
+    print("Enabling provider OpenRouter")
+    PROVIDERS["openrouter"] = {
+        "api_key": OPENROUTER_API_KEY,
+        "url": "https://openrouter.ai/api", # TODO: "https://eu.openrouter.ai/api" requires a business plan.
+        "additional_headers": {
+            # TODO: ZDR enforcement via extra headers
+            #"User-Agent": "Ephyprompt", required for EU endpoint
+        },
+    }
+if MISTRAL_API_KEY := os.environ.get("MISTRAL_API_KEY"):
+    print("Enabling provider Mistral")
+    PROVIDERS["mistral"] = {
+        "api_key": MISTRAL_API_KEY,
+        "url": "https://api.eu.mistral.ai",
+        "additional_headers": {},
+    }
+
+if len(PROVIDERS) == 0:
+    raise ValueError("At least one provider API key, such as TENSORX_API_KEY, OPENROUTER_API_KEY, MISTRAL_API_KEY must be set via environment variables.")
+
+# Auto-generated JavaScript, based on available API keys.
+_PROVIDER_LOADERS = ["load"+k.capitalize() for k in PROVIDERS.keys()]
+MODEL_DISCOVERY_JS=r'''"use strict";
+
+import {loadAll, '''+", ".join(_PROVIDER_LOADERS)+r'''} from "./provider-model-discovery.js";
+
+export const MODEL_OPTIONS = new Map();
+export async function loadModelOptions() {
+  await loadAll(MODEL_OPTIONS, ['''+", ".join(_PROVIDER_LOADERS)+'''])
+}
+'''
 
 flag_parser = argparse.ArgumentParser()
 flag_parser.add_argument("--startup-config", type=str, default="startup-config.js", help="Startup configuration file")
@@ -40,8 +76,10 @@ STATIC_FILES = {
     "/ephyprompt.html": (load_file("ephyprompt.html"), "text/html; charset=utf-8", CSP_MAIN),
     "/favicon.ico": (load_file("favicon.ico"), "image/x-icon", CSP_RESTRICTED),
     "/style.css": (load_file("style.css"), "text/css; charset=utf-8", CSP_RESTRICTED),
-    "/model-discovery.js": (load_file("model-discovery.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
+    "/provider-model-discovery.js": (load_file("provider-model-discovery.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
+    "/model-discovery.js": (MODEL_DISCOVERY_JS.encode(), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/llm-api.js": (load_file("llm-api.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
+    "/ocr-api.js": (load_file("ocr-api.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/pdf-rasterize-worker.js": (load_file("pdf-rasterize-worker.js"), "application/javascript; charset=utf-8", CSP_WORKER),
     "/app.js": (load_file("app.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/startup-config.js": (load_file(args.startup_config), "application/javascript; charset=utf-8", CSP_RESTRICTED),
@@ -50,7 +88,7 @@ STATIC_FILES = {
     "/node_modules/mupdf/dist/mupdf-wasm.wasm": (load_file("node_modules/mupdf/dist/mupdf-wasm.wasm"), "application/wasm", CSP_RESTRICTED),
 }
 
-def summarize_payload(payload, raw_body):
+def summarize_chatcompletion_payload(payload, raw_body):
     messages = payload.get("messages") or []
     return {
         **{k: v for k, v in payload.items() if k != "messages"},
@@ -69,6 +107,7 @@ def summarize_payload(payload, raw_body):
 
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.0"  # One connection per request, because we abort requests by aborting the connection.
 
     def send_api_headers(self):
         """Strict headers with strict Content Security Policy for raw bytes API requests."""
@@ -94,10 +133,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path
         if path in ("/v1/model/info", "/v1/models"):
+            provider = self.headers.get("X-Ephy-Provider")
+            if not provider or provider not in PROVIDERS:
+                self.send_error(400, "Missing or invalid X-Ephy-Provider")
+                return
+            provider = PROVIDERS[provider]
             self.fwd_request(urllib.request.Request(
-                    API_URL + path,
+                    provider['url'] + path,
                     headers={
-                        "Authorization": f"Bearer {API_KEY}",
+                        "Authorization": f"Bearer {provider['api_key']}",
                         "Content-Type": "application/json"
                     },
                     method="GET"
@@ -122,7 +166,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         path = self.path
 
-        if path != "/v1/chat/completions":
+        if path not in ("/v1/chat/completions", "/v1/ocr"):
             self.send_error(404, "Not Found")
             return
 
@@ -138,19 +182,28 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(400, json.dumps({"error": str(e)}).encode("utf-8"))
             return
 
-        print(f"[proxy] POST {path} model={payload.get('model')} stream={payload.get('stream')} messages={len(payload.get('messages') or [])}")
-        print(f"[proxy] request summary: {summarize_payload(payload, body)}")
+        if path == "/v1/chat/completions":
+            print(f"[proxy] will send request: {summarize_chatcompletion_payload(payload, body)}")
+
+        # TODO: dedup and make fwd_request_to_provider method
+        provider = self.headers.get("X-Ephy-Provider")
+        if not provider or provider not in PROVIDERS:
+            self.send_error(400, "Missing or invalid X-Ephy-Provider")
+            return
+        provider = PROVIDERS[provider]
         self.fwd_request(urllib.request.Request(
-                API_URL + path,
+                provider['url'] + path,
                 data=json.dumps(payload).encode("utf-8"),
-                headers={
-                    "Authorization": f"Bearer {API_KEY}",
-                    "Content-Type": "application/json"
+                headers=provider["additional_headers"] | {
+                    "Authorization": f"Bearer {provider['api_key']}",
+                    "Content-Type": "application/json",
                 },
                 method="POST"
             ))
 
     def fwd_request(self, req: urllib.request.Request, cache: bool = False):
+        dbg_headers = {k: ('XXX' if k == 'Authorization' else v) for k, v in req.header_items()}
+        print(f"[proxy] {req.method} {req.full_url} headers={dbg_headers}")
         try:
             with urllib.request.urlopen(req) as resp:
                 status = resp.getcode()
@@ -184,6 +237,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = HTTPServer(("localhost", args.port), Handler)
+    server = ThreadingHTTPServer(("localhost", args.port), Handler)
     print(f"EphyPrompt running at http://localhost:{server.server_address[1]}/")
     server.serve_forever()

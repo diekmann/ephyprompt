@@ -1,0 +1,123 @@
+"use strict";
+
+// globalModels must be a map like
+// ModelID -> ModelOptions
+// ModelID example "tensorx:deepseek/deepseek-v4.1-flash"
+// ModelOptions example { provider: "tensorx", model: "deepseek/deepseek-v4.1-flash", label: "deepseek/deepseek-v4.1-flash (Bilder)", supportsImages: true, info: "$xx/1M tokens, 1M context" },
+export async function loadAll(globalModels, loaders) {
+  if (!(globalModels instanceof Map) || !Array.isArray(loaders) || !loaders.every(l => typeof l === "function")) {
+    throw new Error("loadAll type error")
+  }
+  const settled = await Promise.allSettled(loaders.map(f => Promise.try(f)));
+  for (const [i, result] of settled.entries()) {
+    if (result.status === 'fulfilled') {
+      result.value.forEach((value, key) => globalModels.set(key, value));
+    } else {
+      console.error(`[model-discovery ${loaders[i].name}]`, `Failed to load model info ${result.reason}`);
+      alert(`[model-discovery ${loaders[i].name}] Failed to load model info ${result.reason}`);
+    }
+  }
+}
+
+export async function loadTensorx() {
+  const rawModels = new Map();
+  const response = await fetch("/v1/model/info", { headers: { "X-Ephy-Provider": "tensorx" } });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+  }
+  const payload = await response.json();
+  if (!Array.isArray(payload?.data)) {
+    throw new Error(`unexpected response shape from ${path}`);
+  }
+  const tensorXModels = payload.data;
+
+  for (const entry of tensorXModels) { // model_name can appear more than once; keep the first entry per name.
+    if (entry?.model_name && !rawModels.has(entry.model_name)) {
+      if (entry.model_info?.mode !== "chat") {
+        console.log(`[model-discovery loadTensorXModels] Filtering out non-chat model: ${entry.model_name}`, entry.model_info?.mode ?? "(No model mode available)");
+        continue;
+      }
+      rawModels.set(entry.model_name, entry.model_info ?? {});
+    }
+  }
+  console.log("[model-discovery loadTensorXModels]", "Model info loaded", { modelCount: rawModels.size });
+
+  const models = new Map();
+  for (const [modelName, modelInfo] of rawModels) {
+    const pricePerMillionTokens = modelInfo.output_cost_per_token * 1000000;
+    const maxInputTokens = modelInfo.max_input_tokens;
+    const tags = [
+      ...(modelInfo.supports_vision ? ["Bilder"] : []),
+      ...(pricePerMillionTokens < 1 ? ["günstig"] : pricePerMillionTokens > 10 ? ["teuer"] : []),
+      ...(maxInputTokens >= 1024 ** 2 ? ["langer Kontext"] : [])
+    ];
+
+    let context;
+    if (maxInputTokens >= 1024 * 1024) {
+      context = `${Math.round(maxInputTokens / (1024 * 1024))}M`;
+    } else if (maxInputTokens >= 1024) {
+      context = `${Math.round(maxInputTokens / 1024)}k`;
+    } else {
+      context = String(maxInputTokens);
+    }
+    const modelID = `tensorx:${modelName}`;
+    models.set(modelID, {
+      provider: "tensorx",
+      model: modelName,
+      label: tags.length > 0 ? `${modelName} (${tags.join(", ")})` : modelName,
+      supportsImages: Boolean(modelInfo.supports_vision),
+      info: `$${pricePerMillionTokens.toFixed(2)}/1M tokens, ${context} context`,
+    });
+  }
+  return models;
+}
+
+
+export async function loadOpenrouter() {
+  // TODO:
+  // curl https://openrouter.ai/api/v1/models -H "Content-Type: application/json" -H "Authorization: Bearer ${OPENROUTER_API_KEY:?}"
+  return new Map([
+    ["openrouter:google/gemma-4-26b-a4b-it", {
+      // curl https://openrouter.ai/api/v1/model/google/gemma-4-26b-a4b-it
+      // reasoning is off by default
+      provider: "openrouter",
+      model: "google/gemma-4-26b-a4b-it",
+      label: "google/gemma-4-26b-a4b-it (TODO test ZDR)",
+      supportsImages: true,
+      info: "probably cheap, 262k context",
+    }],
+    ["openrouter:openai/gpt-oss-120b", {
+      provider: "openrouter",
+      model: "openai/gpt-oss-120b",
+      label: "openai/gpt-oss-120b (TODO test ZDR)",
+      supportsImages: false,
+      info: "probably cheap, 131k context",
+    }],
+    ["openrouter:qwen/qwen4-35b-a3b", {
+      provider: "openrouter",
+      model: "qwen/qwen4-35b-a3b",
+      label: "qwen/qwen4-35b-a3b (TODO test ZDR)",
+      supportsImages: true,
+      info: "cheap, 1M context",
+    }]
+  ]);
+}
+
+export async function loadMistral() {
+  return new Map([
+    ["mistral:mistral-large-4", {
+      provider: "mistral",
+      model: "mistral-large-4",
+      label: "mistral-large-4",
+      supportsImages: true,
+      info: "1M context",
+    }],
+    ["mistral:mistral-small-latest", {
+      provider: "mistral",
+      model: "mistral-small-latest",
+      label: "mistral-small-latest",
+      supportsImages: true,
+      info: "256k context",
+    }]
+  ]);
+}

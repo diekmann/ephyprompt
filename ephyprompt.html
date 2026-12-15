@@ -18,7 +18,9 @@
 
     <label class="field">
       <span>Model</span>
-      <select id="model"></select>
+      <select id="model">
+        <option disabled selected value>loading, …</option>
+      </select>
       <div id="model-info" class="leftbar-status-helper"></div>
     </label>
 
@@ -42,11 +44,21 @@
       <input type="file" id="pdf-attachments" accept="application/pdf" />
       <div id="pdf-status" class="leftbar-status-helper pdf-status" hidden></div>
     </label>
-
     <div class="leftbar-status-helper">
-      PDF rasterization width (px):
+      <label for="pdf-width">PDF rasterization width (px):</label>
       <input type="text" id="pdf-width" value="640" autocomplete="off" />
+      <br />
+      <label for="use-ocr">PDF OCR: </label>
+      <select id="use-ocr">
+        <option selected value="none">None (send images)</option>
+        <option value="mistral:mistral-ocr-3">Mistral OCR 3</option>
+        <option value="mistral:mistral-ocr-4-1">Mistral OCR 4-1</option>
+        <option value="tensorx:qwen/qwen4-35b-a3b">TensorX Qwen 4</option>
+      </select>
     </div>
+
+
+    <a id="download-chat-link" href="#" target="_blank" rel="noopener noreferrer">Download complete Chat</a>
   </aside>
 
   <main class="chat">
@@ -59,4 +71,5 @@
   <script src="/startup-config.js"></script>
   <script type="module" src="/app.js"></script>
 </body>
+
 </html>
