@@ -1,5 +1,7 @@
 "use strict";
 
+import { llmChat } from "./llm-api.js";
+
 export async function doOCR(orcprovider, imageDataUrl) {
   switch (orcprovider) {
     case "mistral:mistral-ocr-3":
@@ -72,22 +74,14 @@ async function mistralOCR(model, imageDataUrl) {
 }
 
 async function vlmOCR(provider, model, imageDataUrl) {
-  const response = await fetch("/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Ephy-Provider": provider,
-    },
-    body: JSON.stringify({
-      model: model,
-      messages: [
+  const prompt = [
         {
           "role": "system",
           "content": [
             {
               "type": "text",
               // Loosely based on OvisOCR3 Technical Report prompts.
-              "text": "Extract all readable content from the image in natural human reading order and output the result asa single Markdown document. Transcribe all text and visual elements as standard Markdown. Preserve the original textwithout translation or paraphrasing."
+              "text": "Extract all readable content from the image in natural human reading order and output the result as a single Markdown document. Transcribe all text and visual elements as standard Markdown, describe visual elements which cannot be transcribed. Preserve the original textwithout translation or paraphrasing. Just output this OCR, no preceding text, don't put it into code blocks."
             }
           ]
         },
@@ -106,29 +100,14 @@ async function vlmOCR(provider, model, imageDataUrl) {
             }
           ],
         }
-      ],
-      stream: false,
-      chat_template_kwargs: { enable_thinking: false, thinking: false } // TODO: This is TensorX-style
-    })
-  });
-  console.log(`[vlmOCR]`, "Received response", { status: response.status, ok: response.ok, contentType: response.headers.get("content-type") });
-  if (!response.ok) {
-    throw new Error(`Fetch Request failed: HTTP ${response.status}: ${await response.text()}`);
+      ];
+  let assistantText = "";
+  const addResponse = ({ content, thinking }) => {
+    assistantText += content;
+    if (thinking) {
+      console.log(`[vlmOCR]`, "Received thinking (the model shouldn't think during OCR)", thinking);
+    }
   }
-  if (!response.headers.get("content-type").toLowerCase().startsWith("application/json")) {
-    throw new Error(`Expected JSON, got ${response.headers.get("content-type") || "missing Content-Type"}`);
-  }
-  if (!response.body) {
-    throw new Error("response body is not readable");
-  }
-  const json = await response.json();
-  console.log(`[vlmOCR]`, "Received JSON", json);
-  if (json.choices?.length !== 1) {
-    throw new Error(`Expected 1 choice, got ${json.choices.length}`);
-  }
-  if (json.choices[0].finish_reason !== "stop") {
-    throw new Error(`Expected finish_reason "stop", got ${json.choices[0].finish_reason}`);
-  }
-  const ocr = json.choices[0].message.content
-  return ocr;
+  const response = await llmChat({  provider, model, abortSignal: null, messages: prompt, thinkingEnabled: false, addResponse });
+  return assistantText;
 }

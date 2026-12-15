@@ -107,6 +107,7 @@ def summarize_chatcompletion_payload(payload, raw_body):
 
 
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.0"  # One connection per request, because we abort requests by aborting the connection.
 
     def send_api_headers(self):
         """Strict headers with strict Content Security Policy for raw bytes API requests."""

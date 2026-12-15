@@ -324,7 +324,7 @@ async function handlePdfSelected(event) {
       for (const { name, url } of pages) {
         console.log("[ephyprompt]", `Starting OCR for page ${name}`);
         setPdfStatus(`OCR for ${name}…`, true);
-        // TODO: process around 100 in parallel.
+        // TODO: process around 10-100 in parallel.
         const ocrResult = await doOCR(elements.useOcr.value, url);
         addTextToPendingContent([{ name, content: ocrResult }]);
       }
