@@ -45,14 +45,16 @@
       <div id="pdf-status" class="leftbar-status-helper pdf-status" hidden></div>
     </label>
     <div class="leftbar-status-helper">
-      PDF rasterization width (px):
+      <label for="pdf-width">PDF rasterization width (px):</label>
       <input type="text" id="pdf-width" value="640" autocomplete="off" />
+      <br />
+      <label for="use-ocr">PDF OCR: </label>
+      <select id="use-ocr">
+        <option selected value="none">None (send images)</option>
+        <option value="mistral:mistral-ocr-3">Mistral OCR 3</option>
+      </select>
     </div>
 
-    <label class="checkbox">
-      <input type="checkbox" id="use-ocr" />
-      <span>Use Mistral OCR</span>
-    </label>
 
     <a id="download-chat-link" href="#" target="_blank" rel="noopener noreferrer">Download complete Chat</a>
   </aside>

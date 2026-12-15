@@ -51,7 +51,7 @@ function updateModelControls() {
   const supportsImages = Boolean(model?.supportsImages);
   elements.imageAttachments.disabled = !supportsImages;
   elements.imageAttachments.title = supportsImages ? "Attach one or more images" : "Image uploads are not available for the selected model";
-  elements.pdfAttachments.disabled = !supportsImages;
+  elements.pdfAttachments.disabled = !supportsImages; // TODO: or elements.useOcr.value !== "none";
   elements.pdfAttachments.title = supportsImages ? "Upload a PDF; each page will be rasterized to a PNG" : "Image uploads are not available for the selected model";
 }
 
@@ -316,7 +316,7 @@ async function handlePdfSelected(event) {
     setPdfStatus(`Rasterized ${pages.length} page${pages.length === 1 ? "" : "s"} from ${file.name} (at ${elements.pdfWidth.value} px)`);
     console.log("[ephyprompt]", "PDF rasterized", { filename: file.name, pageCount: pages.length }, true);
 
-    if (!elements.useOcr.checked) {
+    if (elements.useOcr.value === "none") {
       addImagesToPendingContent(pages);
     } else {
       console.log("[ephyprompt]", "Starting PDF OCR");
