@@ -52,6 +52,14 @@ With a vision model, it can handle images and whole PDFs (via brute-force, rende
 
 ## Usage
 
+### Any OS with python
+
+`TENSORX_API_KEY=XXX OPENROUTER_API_KEY=YYY MISTRAL_API_KEY=ZZZ python3 proxy.py`
+
+No `venv` or special libraries required, everything runs sandboxed in the browser.
+
+### Linux with Isolation and Hardening
+
 ```sh
 podman build -t ephyprompt --security-opt no-new-privileges .
 ```
@@ -62,12 +70,30 @@ podman run --rm -it --network host --security-opt no-new-privileges --cap-drop=a
 
 The `--network host` is deliberate, since native EphyPrompt binds only to localhost.
 
-Also runs on Windows or any other OS with python3 installed, just run `TENSORX_API_KEY=XXX python3 proxy.py`
+### Windows
+
+Download the zip of Ephyprompt (the green `<> Code` `Download Zip` at the top in GitHub).
+Download [Python `Windows embeddable package (64-bit)`](https://www.python.org/downloads/windows/) (any recent version should do).
+Extract both zip files.
+In the ephyprompt-main folder, create a file `ephy.bat` (the `.bat` extension is important) and open it in Editor and add the following context:
+
+```
+set TENSORX_API_KEY=XXX
+set OPENROUTER_API_KEY=YYY
+set MISTRAL_API_KEY=ZZZ
+"C:\Users\THE_PLACE_WHER_YOU_EXTRACTED_PYTHON_TO\python-3.15.3-embed-amd64\python.exe" proxy.py
+PAUSE
+```
+
+Get your python path by right-clicking the extracted python.exe and select `Copy as path`.
+
+Opening `ephy.bat` now opens a black terminal with the local webserver logs and further instructions.
 
 ## Development
 
 ```sh
 npm install mupdf
+ls | TENSORX_API_KEY=XXX OPENROUTER_API_KEY=YYY MISTRAL_API_KEY=ZZZ entr -r python3 proxy.py
 ```
 
 The minimal set of required mupdf files are also checked into the repo for convenience, so you don't need `npm` to just use it.
