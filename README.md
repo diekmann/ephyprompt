@@ -30,6 +30,7 @@ With a vision model, it can handle images and whole PDFs (via brute-force, rende
 * No useless abstractions: The main application state is basically a global `messages` array, which holds raw openai `/v1/chat/completions` messages where the content is always a typed `ArrayOfContentPart`.
   * Typed, e.g., `[ {"role": "user", "content": [{"type": "text", "text": "Was geht?"}]} ]`, but not `[ {"role": "user", "content": "Was geht?"} ]`
   * So we can also cleanly attach and render files and images.
+* The original goal was to stay below 1k LoC, but due to slight feature creep (multi-provider, OCR, ...), we are ~1.5k LoC.
 
 ## Properties
 
