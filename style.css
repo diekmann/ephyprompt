@@ -165,11 +165,15 @@ button {
     max-width: min(760px, 100%);
     padding: 10px 12px;
     border-radius: 10px;
-    white-space: pre-wrap;
     line-height: 1.45;
     word-break: break-word;
 }
 
+.bubble .body,
+.bubble .content,
+.bubble .thinking {
+    white-space: pre-wrap;
+}
 
 .bubble.system {
     align-self: flex-end;

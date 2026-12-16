@@ -21,6 +21,10 @@ const elements = {
   send: document.getElementById("send")
 };
 
+const htmlTemplates = {
+  inputBubble: document.getElementById("tpl-bubble-input"),
+  assistantBubble: document.getElementById("tpl-bubble-assistant"),
+};
 
 function renderModelOptions() {
   if (MODEL_OPTIONS.size === 0) {
@@ -67,7 +71,7 @@ let activeRequest = null;
 
 // TODO: make this a Symbol name?
 // Attach internal metadata to `messages`, which will not be sent to the API.
-function withHiddenMetadata(obj, key, value=true) {
+function withHiddenMetadata(obj, key, value = true) {
   Object.defineProperty(obj, key, {
     value: value,
     enumerable: false
@@ -75,21 +79,11 @@ function withHiddenMetadata(obj, key, value=true) {
   return obj;
 }
 
-function createBubble(role) {
-  const bubble = document.createElement("div");
-  bubble.className = `bubble ${role}`;
-
-  const label = document.createElement("div");
-  label.className = "bubble-label";
-  label.textContent = role.toUpperCase();
-
-  bubble.appendChild(label);
-  return bubble;
-}
-
 function createInputBubble(role, content) {
-  const bubble = createBubble(role);
-  const body = document.createElement("div");
+  const bubble = htmlTemplates.inputBubble.content.firstElementChild.cloneNode(true);
+  bubble.classList.add(role);
+  bubble.querySelector(".bubble-label").textContent = role.toUpperCase();
+  const body = bubble.querySelector(".body");
 
   for (const item of content) {
     switch (item.type) {
@@ -110,7 +104,6 @@ function createInputBubble(role, content) {
     }
   }
 
-  bubble.appendChild(body);
   elements.messages.appendChild(bubble);
   bubble.scrollIntoView({ behavior: "smooth", block: "end" });
 }
@@ -160,27 +153,11 @@ async function copyToClipboard(text, button) {
 }
 
 function createAssistantBubble() {
-  const bubble = createBubble("assistant");
-
-  const copyBtn = document.createElement("button");
-  copyBtn.type = "button";
-  copyBtn.className = "copy-btn";
-  copyBtn.textContent = "📋";
-  copyBtn.title = "Copy response";
-  copyBtn.setAttribute("aria-label", "Copy response");
-
-  const thinking = document.createElement("div");
-  thinking.className = "thinking";
-
-  const status = document.createElement("div");
-  status.className = "assistant-status visible";
-  const thinkingAnimationDot = document.createElement("span");
-  thinkingAnimationDot.className = "dot";
-  const thinkingAnimationText = document.createElement("span");
-  thinkingAnimationText.textContent = "Thinking…";
-  status.replaceChildren(thinkingAnimationDot, thinkingAnimationText);
-
-  const content = document.createElement("div");
+  const bubble = htmlTemplates.assistantBubble.content.firstElementChild.cloneNode(true);
+  const copyBtn = bubble.querySelector(".copy-btn");
+  const thinking = bubble.querySelector(".thinking");
+  const content = bubble.querySelector(".content");
+  const status = bubble.querySelector(".assistant-status");
 
   copyBtn.addEventListener("click", () => copyToClipboard(content.textContent, copyBtn));
 
@@ -331,7 +308,7 @@ async function handlePdfSelected(event) {
       const OCR_CONCURRENCY = 10;
       for (let i = 0; i < pages.length; i += OCR_CONCURRENCY) {
         const batch = pages.slice(i, i + OCR_CONCURRENCY);
-        setPdfStatus(`OCR for pages ${i+1}...${i+batch.length} (of ${pages.length})…`, true);
+        setPdfStatus(`OCR for pages ${i + 1}...${i + batch.length} (of ${pages.length})…`, true);
         const texts = await Promise.all(batch.map(({ name, url }) => doOCR(ocrProvider, url)));
         addTextToPendingContent(batch.map(({ name, url }, j) => ({ name: name, content: texts[j] })));
       }

@@ -62,7 +62,23 @@
   </aside>
 
   <main class="chat">
-    <div id="messages" class="messages" aria-live="polite"></div>
+    <div id="messages" class="messages" aria-live="polite">
+      <template id="tpl-bubble-input">
+        <div class="bubble">
+          <div class="bubble-label"></div>
+          <div class="body"></div>
+        </div>
+      </template>
+      <template id="tpl-bubble-assistant">
+        <div class="bubble assistant">
+          <div class="bubble-label">ASSISTANT</div>
+          <div class="thinking"></div>
+          <div class="assistant-status visible"><span class="dot"></span><span>Thinking…</span></div>
+          <div class="content"></div>
+          <button type="button" class="copy-btn" title="Copy response" aria-label="Copy response">📋</button>
+        </div>
+      </template>
+    </div>
     <form id="composer" class="composer">
       <textarea id="input" placeholder="Was geht bei dir so, digga?">Was geht bei dir so, digga?</textarea>
       <button type="submit" id="send">Send</button>
