@@ -175,7 +175,6 @@ button {
     word-break: break-word;
 }
 
-.bubble .body,
 .bubble .content,
 .bubble .thinking {
     white-space: pre-wrap;

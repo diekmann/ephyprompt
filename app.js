@@ -79,26 +79,26 @@ function withHiddenMetadata(obj, key, value = true) {
   return obj;
 }
 
-function createInputBubble(role, content) {
+function createInputBubble(role, parts) {
   const bubble = htmlTemplates.inputBubble.content.firstElementChild.cloneNode(true);
   bubble.classList.add(role);
   bubble.querySelector(".bubble-label").textContent = role.toUpperCase();
-  const body = bubble.querySelector(".body");
+  const content = bubble.querySelector(".content");
 
-  for (const item of content) {
+  for (const item of parts) {
     switch (item.type) {
       case "text": {
         if (item._hidden_only_render_abbreviated) {
-          body.appendChild(textPreviewLink(item.text));
+          content.appendChild(textPreviewLink(item.text));
         } else {
           const text = document.createElement("div");
           text.textContent = item.text;
-          body.appendChild(text);
+          content.appendChild(text);
         }
         break;
       }
       case "image_url": {
-        body.appendChild(imagePreviewLink(item.image_url.url, "🖼️ View image"));
+        content.appendChild(imagePreviewLink(item.image_url.url, "🖼️ View image"));
         break;
       }
     }
