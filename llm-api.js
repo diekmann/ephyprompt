@@ -97,11 +97,15 @@ export async function llmChat({ provider, model, abortSignal, messages, thinking
     if (done) break;
     sseBuffer = processSSEBuffer(sseBuffer + decoder.decode(value, { stream: true }), processReceived);
   }
-  processSSEBuffer(sseBuffer + decoder.decode(), processReceived);
+  const leftover = processSSEBuffer(sseBuffer + decoder.decode(), processReceived);
 
   console.log(`[llmapi ${provider}]`, "Final stream chunk", lastChunk);
   console.log(`[llmapi ${provider}]`, "Chat response completed");
 
+  if (leftover) {
+    console.warn(`[llmapi ${provider}]`, "unexpected leftover after processSSEBuffer: ", leftover);
+    throw new Error(`Stream was not fully processed, found: ${leftover}`);
+  }
   if (finishReason !== "stop") {
     throw new Error(`Stream did not finish normally: ${finishReason}`);
   }

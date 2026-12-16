@@ -224,7 +224,9 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.write(chunk)
                     self.wfile.flush()
         except socket.timeout as e:
-            print(f"\n[proxy] ERROR: upstream silent for {UPSTREAM_TIMEOUT}s, closing connection: {e}", file=sys.stderr)
+            print(f"\n[proxy] ERROR: upstream silent for {IDLE_TIMEOUT}s, closing connection: {e}", file=sys.stderr)
+            self.wfile.write(f"ERROR: upstream silent for {IDLE_TIMEOUT}s, closing connection".encode("utf-8"))
+            self.wfile.flush()
         except urllib.error.HTTPError as e:
             error_body = e.read().decode("utf-8", "replace")
             print(f"[proxy] upstream error status={e.code} body={error_body[:500]}", file=sys.stderr)
