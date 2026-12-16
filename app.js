@@ -12,6 +12,8 @@ const elements = {
   imageAttachments: document.getElementById("image-attachments"),
   pdfAttachments: document.getElementById("pdf-attachments"),
   pdfStatus: document.getElementById("pdf-status"),
+  pdfStatusDot: document.getElementById("pdf-status-dot"),
+  pdfStatusText: document.getElementById("pdf-status-text"),
   pdfWidth: document.getElementById("pdf-width"),
   useOcr: document.getElementById("use-ocr"),
   downloadChatLink: document.getElementById("download-chat-link"),
@@ -236,13 +238,8 @@ function clearSelectedAttachments() {
 }
 
 function setPdfStatus(text, loading = false) {
-  // TODO: rewrite such that we don't re-create the loading every time. Just like updateAssistantBubble
-  elements.pdfStatus.replaceChildren(text ?? "");
-  if (loading) {
-    const node = document.createElement("span");
-    node.className = "dot";
-    elements.pdfStatus.prepend(node);
-  }
+  elements.pdfStatusText.textContent = text ?? "";
+  elements.pdfStatusDot.hidden = !loading;
   elements.pdfStatus.hidden = !text;
 }
 
