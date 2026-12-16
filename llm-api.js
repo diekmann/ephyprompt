@@ -25,7 +25,7 @@ export async function llmChat({ provider, model, abortSignal, messages, thinking
     default:
       throw new Error(`Unsupported provider: ${provider}`);
   }
-  const response = await fetch("/v1/chat/completions", {
+  const response = await fetchWithRetry("/v1/chat/completions", {
     method: "POST",
     signal: abortSignal,
     headers: {
@@ -132,4 +132,22 @@ function processSSEBuffer(buffer, processData) {
     }
   }
   return remainder;
+}
+
+
+export async function fetchWithRetry(url, options) {
+  const RATE_LIMIT_RETRIES = 5;
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(url, options);
+    if (response.status !== 429) {
+      return response;
+    }
+    const errorBody = await response.text();
+    if (attempt > RATE_LIMIT_RETRIES) {
+      throw new Error(`Fetch Request failed: HTTP 429: ${errorBody}`);
+    }
+    const delay = 10000 * attempt + Math.random() * 10000; // linear backoff plus jitter
+    console.warn(`[llmapi fetchWithRetry]`, `Rate limit 429 on attempt ${attempt}/${RATE_LIMIT_RETRIES + 1}, sleeping ${delay / 1000}s (Retry-After: ${response.headers.get("Retry-After")})`, errorBody);
+    await new Promise(resolve => setTimeout(resolve, delay));
+  }
 }

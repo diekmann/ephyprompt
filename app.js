@@ -313,7 +313,7 @@ async function handlePdfSelected(event) {
 
     setPdfStatus(`Added ${pages.length} page${pages.length === 1 ? "" : "s"} from ${file.name} (at ${elements.pdfWidth.value} px)`);
   } catch (error) {
-    console.log("[ephyprompt]", "PDF processing failed", { error: error.message });
+    console.error("[ephyprompt]", "PDF processing failed", { error: error.message });
     alert(`Failed to process PDF: ${error.message}`);
     setPdfStatus(`failed`, false);
   } finally {
