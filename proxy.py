@@ -7,6 +7,7 @@ import base64
 import json
 import os
 import sys
+import socket
 import urllib.error
 import urllib.request
 import argparse
@@ -201,8 +202,9 @@ class Handler(BaseHTTPRequestHandler):
     def fwd_request(self, req: urllib.request.Request, cache: bool = False):
         dbg_headers = {k: ('XXX' if k == 'Authorization' else v) for k, v in req.header_items()}
         print(f"[proxy] {req.method} {req.full_url} headers={dbg_headers}")
+        IDLE_TIMEOUT = 300 # seconds
         try:
-            with urllib.request.urlopen(req) as resp:
+            with urllib.request.urlopen(req, timeout=IDLE_TIMEOUT) as resp:
                 status = resp.getcode()
                 content_type = resp.headers.get("Content-Type", "application/json")
                 print(f"[proxy] upstream status={status} content-type={content_type}")
@@ -221,6 +223,8 @@ class Handler(BaseHTTPRequestHandler):
                         break
                     self.wfile.write(chunk)
                     self.wfile.flush()
+        except socket.timeout as e:
+            print(f"\n[proxy] ERROR: upstream silent for {UPSTREAM_TIMEOUT}s, closing connection: {e}", file=sys.stderr)
         except urllib.error.HTTPError as e:
             error_body = e.read().decode("utf-8", "replace")
             print(f"[proxy] upstream error status={e.code} body={error_body[:500]}", file=sys.stderr)
