@@ -1,12 +1,15 @@
 "use strict";
 
-export async function llmChat({ provider, model, abortSignal, messages, thinkingEnabled, addResponse }) {
+export async function llmChat({ provider, model, abortSignal, messages, thinkingEnabled, addResponse }, modelSettings) {
   let addThinking;
   let additionalSettings;
   // TODO: This spagehtti code needs to be upstreamed.
   switch (provider) {
     case "tensorx":
       addThinking = { chat_template_kwargs: { enable_thinking: thinkingEnabled, thinking: thinkingEnabled } } // TODO: This is TensorX-style
+      additionalSettings = {
+        "temperature": 0.7 // Default of 1 is a bit too high
+      };
       break;
     case "openrouter":
       addThinking = { reasoning: { enabled: thinkingEnabled } } // TODO: This is OpenRouter-style
@@ -38,7 +41,8 @@ export async function llmChat({ provider, model, abortSignal, messages, thinking
       messages: messages,
       stream: true,
       ...addThinking,
-      ...additionalSettings
+      ...additionalSettings,
+      ...modelSettings
     })
   });
   console.log(`[llmapi ${provider}]`, "Received response", { status: response.status, ok: response.ok, contentType: response.headers.get("content-type") });
