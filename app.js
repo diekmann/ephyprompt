@@ -46,8 +46,12 @@ function renderModelOptions() {
 
 function updateModelControls() {
   const model = MODEL_OPTIONS.get(elements.model.value);
-  elements.modelInfo.textContent = model?.info || "";
+  const prevProvider = messages.findLast(m => m._hidden_llm_provider)?._hidden_llm_provider;
+  if (prevProvider && prevProvider !== model.provider) {
+    alert(`Old messages were sent to provider ${prevProvider}. Chat messages are not fully compatible between providers, so switching to Provider ${model.provider} may cause issues.`);
+  }
 
+  elements.modelInfo.textContent = model?.info || "";
   const supportsImages = Boolean(model?.supportsImages);
   elements.imageAttachments.disabled = !supportsImages;
   elements.imageAttachments.title = supportsImages ? "Attach one or more images" : "Image uploads are not available for the selected model";
@@ -61,9 +65,11 @@ const pendingContent = []; // content that has been added but not yet sent.
 
 let activeRequest = null;
 
-function withHiddenMetadata(obj) {
-  Object.defineProperty(obj, "_hidden_only_render_abbreviated", {
-    value: true,
+// TODO: make this a Symbol name?
+// Attach internal metadata to `messages`, which will not be sent to the API.
+function withHiddenMetadata(obj, key, value=true) {
+  Object.defineProperty(obj, key, {
+    value: value,
     enumerable: false
   });
   return obj;
@@ -217,7 +223,7 @@ function addTextToPendingContent(nameDataURLPairs) {
     content.push(withHiddenMetadata({
       type: "text",
       text: attachment.content
-    }));
+    }, "_hidden_only_render_abbreviated"));
   }
   createInputBubble("user", content);
   pendingContent.push(...content);
@@ -419,7 +425,7 @@ async function send(event) {
       default:
         throw new Error(`Unsupported provider: ${modelConfig.provider}`);
     }
-    messages.push(m);
+    messages.push(withHiddenMetadata(m, "_hidden_llm_provider", modelConfig.provider));
   } catch (error) {
     cancelAnimationFrame(pendingFrame);
     pendingFrame = null;
