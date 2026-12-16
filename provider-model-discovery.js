@@ -82,21 +82,28 @@ export async function loadOpenrouter() {
       // reasoning is off by default
       provider: "openrouter",
       model: "google/gemma-4-26b-a4b-it",
-      label: "google/gemma-4-26b-a4b-it (TODO test ZDR)",
+      label: "google/gemma-4-26b-a4b-it",
       supportsImages: true,
       info: "probably cheap, 262k context",
     }],
     ["openrouter:openai/gpt-oss-120b", {
       provider: "openrouter",
       model: "openai/gpt-oss-120b",
-      label: "openai/gpt-oss-120b (TODO test ZDR)",
+      label: "openai/gpt-oss-120b",
       supportsImages: false,
       info: "probably cheap, 131k context",
     }],
     ["openrouter:qwen/qwen4-35b-a3b", {
       provider: "openrouter",
       model: "qwen/qwen4-35b-a3b",
-      label: "qwen/qwen4-35b-a3b (TODO test ZDR)",
+      label: "qwen/qwen4-35b-a3b",
+      supportsImages: true,
+      info: "cheap, 1M context",
+    }],
+    ["openrouter:nvidia/nemotron-3-ultra-550b-a55b:free", {
+      provider: "openrouter",
+      model: "nvidia/nemotron-3-ultra-550b-a55b:free",
+      label: "nvidia/nemotron-3-ultra-550b-a55b:free (should fail due to ZDR)",
       supportsImages: true,
       info: "cheap, 1M context",
     }]

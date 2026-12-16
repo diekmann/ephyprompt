@@ -25,10 +25,7 @@ if OPENROUTER_API_KEY := os.environ.get("OPENROUTER_API_KEY"):
     PROVIDERS["openrouter"] = {
         "api_key": OPENROUTER_API_KEY,
         "url": "https://openrouter.ai/api", # TODO: "https://eu.openrouter.ai/api" requires a business plan.
-        "additional_headers": {
-            # TODO: ZDR enforcement via extra headers
-            #"User-Agent": "Ephyprompt", required for EU endpoint
-        },
+        "additional_headers": {}, #"User-Agent": "Ephyprompt", required for EU endpoint
     }
 if MISTRAL_API_KEY := os.environ.get("MISTRAL_API_KEY"):
     print("Enabling provider Mistral")

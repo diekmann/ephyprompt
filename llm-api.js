@@ -2,6 +2,7 @@
 
 export async function llmChat({ provider, model, abortSignal, messages, thinkingEnabled, addResponse }) {
   let addThinking;
+  let additionalSettings;
   // TODO: This spagehtti code needs to be upstreamed.
   switch (provider) {
     case "tensorx":
@@ -9,6 +10,14 @@ export async function llmChat({ provider, model, abortSignal, messages, thinking
       break;
     case "openrouter":
       addThinking = { reasoning: { enabled: thinkingEnabled } } // TODO: This is OpenRouter-style
+      additionalSettings = {
+        "provider": { // https://openrouter.ai/docs/guides/routing/provider-selection
+          "require_parameters": true,
+          "allow_fallbacks": false,
+          "data_collection": "deny",
+          "zdr": true,
+        }
+      };
       break;
     case "mistral":
       addThinking = { reasoning_effort: thinkingEnabled ? "high" : "none" } //https://docs.mistral.ai/inference/conversations/reasoning
@@ -28,7 +37,8 @@ export async function llmChat({ provider, model, abortSignal, messages, thinking
       model: model,
       messages: messages,
       stream: true,
-      ...addThinking
+      ...addThinking,
+      ...additionalSettings
     })
   });
   console.log(`[llmapi ${provider}]`, "Received response", { status: response.status, ok: response.ok, contentType: response.headers.get("content-type") });
