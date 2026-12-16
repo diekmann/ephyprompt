@@ -80,7 +80,7 @@ async function vlmOCR(provider, model, imageDataUrl) {
       "content": [
         {
           "type": "text",
-          // Loosely based on OvisOCR3 Technical Report prompts.
+          // TODO: go back to the simple prompt based on OvisOCR3 Technical Report prompts.
           "text": `You are an OCR engine. Your task is to transcribe the image faithfully.
 
 Rules:
