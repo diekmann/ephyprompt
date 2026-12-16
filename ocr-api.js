@@ -87,7 +87,7 @@ Rules:
 1. Extract all readable text in natural human reading order.
 2. Preserve original wording, spelling, capitalization, and numbers.
 3. Output a single Markdown document.
-4. Do not translate, summarize, interpret, or paraphrase.
+4. For text, do not translate, summarize, interpret, or paraphrase. But do describe visual elements which cannot be transcribed verbatim. Add annotations, e.g., when something was handwritten or underlined.
 5. For tables of contents, preserve each entry and its corresponding page number.
 6. Replace visual dot leaders with a single space. Never reproduce repeated dots, periods, dashes, or other decorative filler characters.
 7. Never generate repeated characters or text to fill whitespace.
