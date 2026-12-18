@@ -10,7 +10,7 @@
  * @property {string} info       - e.g. "$xx/1M tokens, 1M context"
  */
 
-class Provider {
+export class Provider {
   constructor(/** @type {"tensorx" | "openrouter" | "mistral"} */ providerId) {
     this.name = providerId;
     this.additionalSettings = {}; // Additional settings for a /v1/chat/completions request.
@@ -42,7 +42,7 @@ class ProviderTensorx extends Provider {
 
 /**
  * @param {Map<string, ModelOptions>} globalModels
- * @param {Array<() => Promise<Map<string, ModelOptions>>>} loaders
+ * @param {Array<function(): Promise<Map<string, ModelOptions>>>} loaders
  * @returns {Promise<void>}
  */
 export async function loadAll(globalModels, loaders) {

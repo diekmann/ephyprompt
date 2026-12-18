@@ -1,6 +1,22 @@
 // @ts-check
 "use strict";
 
+/** @import { Provider } from "./provider-model-discovery.js" */
+
+/**
+ * Streams a chat completion from /v1/chat/completions (SSE) and feeds incremental output to `addResponse`.
+ *
+ * @param {object} params
+ * @param {Provider} params.provider
+ * @param {string} params.model
+ * @param {AbortSignal} params.abortSignal
+ * @param {Object[]} params.messages
+ * @param {boolean} params.thinkingEnabled
+ * @param {function({content: string, thinking: string}): void} params.addResponse - Callback invoked with each streamed delta.
+ * @param {Record<string, unknown>} modelSettings - Extra fields merged into the request body.
+ * @returns {Promise<void>}
+ * @throws {Error} on HTTP errors, non-SSE responses, malformed streams, or a `finish_reason` other than "stop".
+ */
 export async function llmChat({ provider, model, abortSignal, messages, thinkingEnabled, addResponse }, modelSettings) {
   const response = await fetchWithRetry("/v1/chat/completions", {
     method: "POST",
@@ -23,7 +39,7 @@ export async function llmChat({ provider, model, abortSignal, messages, thinking
   if (!response.ok) {
     throw new Error(`Fetch Request failed: HTTP ${response.status}: ${await response.text()}`);
   }
-  if (!response.headers.get("content-type").toLowerCase().startsWith("text/event-stream")) {
+  if (!response.headers.get("content-type")?.toLowerCase().startsWith("text/event-stream")) {
     throw new Error(`Expected SSE, got ${response.headers.get("content-type") || "missing Content-Type"}`);
   }
   if (!response.body) {
@@ -89,7 +105,11 @@ export async function llmChat({ provider, model, abortSignal, messages, thinking
   }
 }
 
-
+/**
+ * @param {string} buffer
+ * @param {(data: any) => void} processData
+ * @returns {string} The trailing incomplete event, to prepend to the next chunk.
+ */
 function processSSEBuffer(buffer, processData) {
   const chunks = buffer.split("\n\n");
   const remainder = chunks.pop() || "";
@@ -116,7 +136,12 @@ function processSSEBuffer(buffer, processData) {
   return remainder;
 }
 
-
+/**
+ * @param {string} url
+ * @param {RequestInit} options
+ * @returns {Promise<Response>}
+ * @throws {Error} if the request still returns 429 after RATE_LIMIT_RETRIES retries.
+ */
 export async function fetchWithRetry(url, options) {
   const RATE_LIMIT_RETRIES = 5;
   for (let attempt = 1; ; attempt++) {
