@@ -10,6 +10,8 @@
  * @property {string} info       - e.g. "$xx/1M tokens, 1M context"
  */
 
+/** @typedef {any} AssistantMessage */ // TODO: create a type
+
 export class Provider {
   constructor(/** @type {"tensorx" | "openrouter" | "mistral"} */ providerId) {
     this.name = providerId;
@@ -22,6 +24,13 @@ export class Provider {
    * @returns {Object}
    */
   thinkingSettings(enabled) { return {}; }
+
+  /**
+   * Attach assistant thinking output to a message.
+   * @param {AssistantMessage} message
+   * @param {string} thinking
+   */
+  attachThinking(message, thinking) { }
 
   toString() {
     return `Provider(${this.name})`
@@ -37,6 +46,10 @@ class ProviderTensorx extends Provider {
   }
   thinkingSettings(/** @type {boolean} */ enabled) {
     return { chat_template_kwargs: { enable_thinking: enabled, thinking: enabled } };
+  }
+  attachThinking(/** @type {AssistantMessage} */ message, /** @type {string} */ thinking) {
+    // reasoning_content also works
+    message.reasoning = thinking
   }
 }
 
@@ -134,6 +147,10 @@ class ProviderOpenrouter extends Provider {
   thinkingSettings(/** @type {boolean} */ enabled) {
     return { reasoning: { enabled: enabled } };
   }
+  attachThinking(/** @type {AssistantMessage} */ message, /** @type {string} */ thinking) {
+    // reasoning_content also works
+    message.reasoning = thinking
+  }
 }
 
 /**
@@ -184,6 +201,10 @@ class ProviderMistral extends Provider {
   }
   thinkingSettings(/** @type {boolean} */ enabled) {
     return { reasoning_effort: enabled ? "high" : "none" }; //https://docs.mistral.ai/inference/conversations/reasoning
+  }
+  attachThinking(/** @type {AssistantMessage} */ message, /** @type {string} */ thinking) {
+    // replaying the ThinkChunk is mandatory for Mistral https://docs.mistral.ai/inference/conversations/reasoning
+    message.content = [{ type: "thinking", thinking: [{ type: "text", text: thinking }] }, ...message.content];
   }
 }
 

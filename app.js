@@ -385,20 +385,7 @@ async function send(event) {
       // Also echo back the thinking, not all models seem to respect this.
       content: [{ type: "text", text: assistantText }]
     };
-    // TODO: This spagehtti code needs to be upstreamed.
-    switch (modelConfig.provider.name) {
-      case "tensorx":
-      case "openrouter":
-        // reasoning_content also works on tensorx and openrouter
-        m.reasoning = assistantThinking
-        break;
-      case "mistral":
-        // replaying the ThinkCunk is mandatory for Mistral https://docs.mistral.ai/inference/conversations/reasoning
-        m.content = [{ type: "thinking", thinking: [{ type: "text", text: assistantThinking }] }, ...m.content];
-        break;
-      default:
-        throw new Error(`Unsupported provider: ${modelConfig.provider}`);
-    }
+    modelConfig.provider.attachThinking(m, assistantThinking);
     messages.push(withHiddenMetadata(m, "_hidden_llm_provider", modelConfig.provider.name));
   } catch (error) {
     cancelAnimationFrame(pendingFrame);
