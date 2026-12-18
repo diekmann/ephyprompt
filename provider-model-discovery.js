@@ -1,9 +1,22 @@
+// @ts-check
 "use strict";
 
-// globalModels must be a map like
-// ModelID -> ModelOptions
-// ModelID example "tensorx:deepseek/deepseek-v4.1-flash"
-// ModelOptions example { provider: "tensorx", model: "deepseek/deepseek-v4.1-flash", label: "deepseek/deepseek-v4.1-flash (Bilder)", supportsImages: true, info: "$xx/1M tokens, 1M context" },
+/**
+ * @typedef {"tensorx" | "openrouter" | "mistral"} ProviderId
+ *
+ * @typedef {object} ModelOptions
+ * @property {ProviderId} provider   - e.g. "tensorx"
+ * @property {string} model      - e.g. "deepseek/deepseek-v4.1-flash"
+ * @property {string} label      - display label, e.g., "deepseek/deepseek-v4.1-flash (Bilder)"
+ * @property {boolean} supportsImages
+ * @property {string} info       - e.g. "$xx/1M tokens, 1M context"
+ */
+
+/**
+ * @param {Map<string, ModelOptions>} globalModels
+ * @param {Array<() => Promise<Map<string, ModelOptions>>>} loaders
+ * @returns {Promise<void>}
+ */
 export async function loadAll(globalModels, loaders) {
   if (!(globalModels instanceof Map) || !Array.isArray(loaders) || !loaders.every(l => typeof l === "function")) {
     throw new Error("loadAll type error")
@@ -19,6 +32,9 @@ export async function loadAll(globalModels, loaders) {
   }
 }
 
+/**
+ * @returns {Promise<Map<string, ModelOptions>>}
+ */
 export async function loadTensorx() {
   const rawModels = new Map();
   const response = await fetch("/v1/model/info", { headers: { "X-Ephy-Provider": "tensorx" } });
@@ -27,7 +43,7 @@ export async function loadTensorx() {
   }
   const payload = await response.json();
   if (!Array.isArray(payload?.data)) {
-    throw new Error(`unexpected response shape from ${path}`);
+    throw new Error(`unexpected response shape from /v1/model/info`);
   }
   const tensorXModels = payload.data;
 
@@ -42,6 +58,7 @@ export async function loadTensorx() {
   }
   console.log("[model-discovery loadTensorXModels]", "Model info loaded", { modelCount: rawModels.size });
 
+  /** @type {Map<string, ModelOptions>} */
   const models = new Map();
   for (const [modelName, modelInfo] of rawModels) {
     const pricePerMillionTokens = modelInfo.output_cost_per_token * 1000000;
@@ -72,7 +89,9 @@ export async function loadTensorx() {
   return models;
 }
 
-
+/**
+ * @returns {Promise<Map<string, ModelOptions>>}
+ */
 export async function loadOpenrouter() {
   // TODO:
   // curl https://openrouter.ai/api/v1/models -H "Content-Type: application/json" -H "Authorization: Bearer ${OPENROUTER_API_KEY:?}"
@@ -110,6 +129,9 @@ export async function loadOpenrouter() {
   ]);
 }
 
+/**
+ * @returns {Promise<Map<string, ModelOptions>>}
+ */
 export async function loadMistral() {
   return new Map([
     ["mistral:mistral-large-4", {

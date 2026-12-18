@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "checkJs": false, // TODO: enable everywhere
+    "strict": true,
+    "noEmit": true
+  },
+  "include": ["**/*.js"],
+  "exclude": ["node_modules"]
+}
