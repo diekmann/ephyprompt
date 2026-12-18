@@ -8,10 +8,10 @@
  *
  * @param {object} params
  * @param {Provider} params.provider
- * @param {string} params.model
+ * @param {string} params.model - e.g. "deepseek/deepseek-v4.1-flash"
  * @param {AbortSignal} params.abortSignal
- * @param {Object[]} params.messages
- * @param {boolean} params.thinkingEnabled
+ * @param {Object[]} params.messages - /v1/chat/completions messages.
+ * @param {boolean} params.thinkingEnabled - enable reasoning for the LLM.
  * @param {function({content: string, thinking: string}): void} params.addResponse - Callback invoked with each streamed delta.
  * @param {Record<string, unknown>} modelSettings - Extra fields merged into the request body.
  * @returns {Promise<void>}
