@@ -2,15 +2,29 @@
 "use strict";
 
 /**
- * @typedef {"tensorx" | "openrouter" | "mistral"} ProviderId
- *
  * @typedef {object} ModelOptions
- * @property {ProviderId} provider   - e.g. "tensorx"
+ * @property {Provider} provider
  * @property {string} model      - e.g. "deepseek/deepseek-v4.1-flash"
  * @property {string} label      - display label, e.g., "deepseek/deepseek-v4.1-flash (Bilder)"
  * @property {boolean} supportsImages
  * @property {string} info       - e.g. "$xx/1M tokens, 1M context"
  */
+
+class Provider {
+  constructor(/** @type {"tensorx" | "openrouter" | "mistral"} */ providerId) {
+    this.name = providerId;
+  }
+
+  toString() {
+    return `Provider(${this.name})`
+  }
+}
+
+class ProviderTensorx extends Provider {
+  constructor() {
+    super("tensorx");
+  }
+}
 
 /**
  * @param {Map<string, ModelOptions>} globalModels
@@ -60,6 +74,7 @@ export async function loadTensorx() {
 
   /** @type {Map<string, ModelOptions>} */
   const models = new Map();
+  const provider = new ProviderTensorx();
   for (const [modelName, modelInfo] of rawModels) {
     const pricePerMillionTokens = modelInfo.output_cost_per_token * 1000000;
     const maxInputTokens = modelInfo.max_input_tokens;
@@ -79,7 +94,7 @@ export async function loadTensorx() {
     }
     const modelID = `tensorx:${modelName}`;
     models.set(modelID, {
-      provider: "tensorx",
+      provider,
       model: modelName,
       label: tags.length > 0 ? `${modelName} (${tags.join(", ")})` : modelName,
       supportsImages: Boolean(modelInfo.supports_vision),
@@ -89,38 +104,46 @@ export async function loadTensorx() {
   return models;
 }
 
+
+class ProviderOpenrouter extends Provider {
+  constructor() {
+    super("openrouter");
+  }
+}
+
 /**
  * @returns {Promise<Map<string, ModelOptions>>}
  */
 export async function loadOpenrouter() {
+  const provider = new ProviderOpenrouter();
   // TODO:
   // curl https://openrouter.ai/api/v1/models -H "Content-Type: application/json" -H "Authorization: Bearer ${OPENROUTER_API_KEY:?}"
   return new Map([
     ["openrouter:google/gemma-4-26b-a4b-it", {
       // curl https://openrouter.ai/api/v1/model/google/gemma-4-26b-a4b-it
       // reasoning is off by default
-      provider: "openrouter",
+      provider,
       model: "google/gemma-4-26b-a4b-it",
       label: "google/gemma-4-26b-a4b-it",
       supportsImages: true,
       info: "probably cheap, 262k context",
     }],
     ["openrouter:openai/gpt-oss-120b", {
-      provider: "openrouter",
+      provider,
       model: "openai/gpt-oss-120b",
       label: "openai/gpt-oss-120b",
       supportsImages: false,
       info: "probably cheap, 131k context",
     }],
     ["openrouter:qwen/qwen4-35b-a3b", {
-      provider: "openrouter",
+      provider,
       model: "qwen/qwen4-35b-a3b",
       label: "qwen/qwen4-35b-a3b",
       supportsImages: true,
       info: "cheap, 1M context",
     }],
     ["openrouter:nvidia/nemotron-3-ultra-550b-a55b:free", {
-      provider: "openrouter",
+      provider,
       model: "nvidia/nemotron-3-ultra-550b-a55b:free",
       label: "nvidia/nemotron-3-ultra-550b-a55b:free (should fail due to ZDR)",
       supportsImages: true,
@@ -129,20 +152,28 @@ export async function loadOpenrouter() {
   ]);
 }
 
+
+class ProviderMistral extends Provider {
+  constructor() {
+    super("mistral");
+  }
+}
+
 /**
  * @returns {Promise<Map<string, ModelOptions>>}
  */
 export async function loadMistral() {
+  const provider = new ProviderMistral();
   return new Map([
     ["mistral:mistral-large-4", {
-      provider: "mistral",
+      provider,
       model: "mistral-large-4",
       label: "mistral-large-4",
       supportsImages: true,
       info: "1M context",
     }],
     ["mistral:mistral-small-latest", {
-      provider: "mistral",
+      provider,
       model: "mistral-small-latest",
       label: "mistral-small-latest",
       supportsImages: true,

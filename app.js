@@ -32,7 +32,7 @@ function renderModelOptions() {
   if (MODEL_OPTIONS.size === 0) {
     return;
   }
-  const byProvider = Map.groupBy(MODEL_OPTIONS, ([modelID, modelInfo]) => modelInfo.provider);
+  const byProvider = Map.groupBy(MODEL_OPTIONS, ([modelID, modelInfo]) => modelInfo.provider.name);
   const optgroups = [];
   for (const [provider, models] of byProvider) {
     const providerGroup = document.createElement("optgroup");
@@ -53,8 +53,8 @@ function renderModelOptions() {
 function updateModelControls() {
   const model = MODEL_OPTIONS.get(elements.model.value);
   const prevProvider = messages.findLast(m => m._hidden_llm_provider)?._hidden_llm_provider;
-  if (prevProvider && prevProvider !== model.provider) {
-    alert(`Old messages were sent to provider ${prevProvider}. Chat messages are not fully compatible between providers, so switching to Provider ${model.provider} may cause issues.`);
+  if (prevProvider && prevProvider !== model.provider.name) {
+    alert(`Old messages were sent to provider ${prevProvider}. Chat messages are not fully compatible between providers, so switching to Provider ${model.provider.name} may cause issues.`);
   }
 
   elements.modelInfo.textContent = model?.info || "";
@@ -386,7 +386,7 @@ async function send(event) {
       content: [{ type: "text", text: assistantText }]
     };
     // TODO: This spagehtti code needs to be upstreamed.
-    switch (modelConfig.provider) {
+    switch (modelConfig.provider.name) {
       case "tensorx":
       case "openrouter":
         // reasoning_content also works on tensorx and openrouter
@@ -399,7 +399,7 @@ async function send(event) {
       default:
         throw new Error(`Unsupported provider: ${modelConfig.provider}`);
     }
-    messages.push(withHiddenMetadata(m, "_hidden_llm_provider", modelConfig.provider));
+    messages.push(withHiddenMetadata(m, "_hidden_llm_provider", modelConfig.provider.name));
   } catch (error) {
     cancelAnimationFrame(pendingFrame);
     pendingFrame = null;

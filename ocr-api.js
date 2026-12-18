@@ -1,6 +1,7 @@
 "use strict";
 
 import { llmChat } from "./llm-api.js";
+import { MODEL_OPTIONS } from "./model-discovery.js";
 
 export async function doOCR(orcprovider, imageDataUrl) {
   switch (orcprovider) {
@@ -8,8 +9,11 @@ export async function doOCR(orcprovider, imageDataUrl) {
       return await mistralOCR("mistral-ocr-3", imageDataUrl);
     case "mistral:mistral-ocr-4-1":
       return await mistralOCR("mistral-ocr-4-1", imageDataUrl);
-    case "tensorx:qwen/qwen4-35b-a3b":
-      return await vlmOCR("tensorx", "qwen/qwen4-35b-a3b", imageDataUrl);
+    case "tensorx:qwen/qwen4-35b-a3b": {
+      const modelConfig = MODEL_OPTIONS.get("tensorx:qwen/qwen4-35b-a3b");
+      console.log("[orc] VLM OCR using", modelConfig)
+      return await vlmOCR(modelConfig.provider, modelConfig.model, imageDataUrl);
+    }
     default:
       throw new Error(`Unsupported OCR provider: ${orcprovider}`);
   }
@@ -118,7 +122,7 @@ Output only the transcription. No introduction or explanations.`
   ];
   // TODO: Temperature of 0 or 0.1 for OCR?
   //const ocrSettings = { temperature: 0.7, top_p: 0.80, top_k:20, min_p: 0.0, presence_penalty: 1.5, repetition_penalty:1.0, frequency_penalty:0.0, max_tokens: 8192 };
-  const ocrSettings = { temperature: 0.1, top_p: 1.0, top_k:0, min_p: 0.0, presence_penalty: 0.0, frequency_penalty:0.0, repetition_penalty:1.05, max_tokens: 8192 };
+  const ocrSettings = { temperature: 0.1, top_p: 1.0, top_k: 0, min_p: 0.0, presence_penalty: 0.0, frequency_penalty: 0.0, repetition_penalty: 1.05, max_tokens: 8192 };
   let assistantText = "";
   const addResponse = ({ content, thinking }) => {
     assistantText += content;

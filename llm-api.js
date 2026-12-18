@@ -4,7 +4,7 @@ export async function llmChat({ provider, model, abortSignal, messages, thinking
   let addThinking;
   let additionalSettings;
   // TODO: This spagehtti code needs to be upstreamed.
-  switch (provider) {
+  switch (provider.name) {
     case "tensorx":
       addThinking = { chat_template_kwargs: { enable_thinking: thinkingEnabled, thinking: thinkingEnabled } } // TODO: This is TensorX-style
       additionalSettings = {
@@ -34,7 +34,7 @@ export async function llmChat({ provider, model, abortSignal, messages, thinking
     headers: {
       "Content-Type": "application/json",
       "Accept": "text/event-stream",
-      "X-Ephy-Provider": provider,
+      "X-Ephy-Provider": provider.name,
     },
     body: JSON.stringify({
       model: model,
