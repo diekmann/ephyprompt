@@ -184,6 +184,13 @@ export async function loadOpenrouter() {
       supportsImages: true,
       info: "cheap, 1M context",
     }],
+    ["openrouter:z-ai/glm-5.4", {
+      provider,
+      model: "z-ai/glm-5.4",
+      label: "z-ai/glm-5.4",
+      supportsImages: true,
+      info: "1M context",
+    }],
     ["openrouter:nvidia/nemotron-3-ultra-550b-a55b:free", {
       provider,
       model: "nvidia/nemotron-3-ultra-550b-a55b:free",
