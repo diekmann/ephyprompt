@@ -13,7 +13,15 @@
 class Provider {
   constructor(/** @type {"tensorx" | "openrouter" | "mistral"} */ providerId) {
     this.name = providerId;
+    this.additionalSettings = {}; // Additional settings for a /v1/chat/completions request.
   }
+
+  /**
+   * Settings to add to an /v1/chat/completions request to turn on thinking.
+   * @param {boolean} enabled
+   * @returns {Object}
+   */
+  thinkingSettings(enabled) { return {}; }
 
   toString() {
     return `Provider(${this.name})`
@@ -23,6 +31,12 @@ class Provider {
 class ProviderTensorx extends Provider {
   constructor() {
     super("tensorx");
+    this.additionalSettings = Object.freeze({
+      "temperature": 0.7 // Default of 1 is a bit too high
+    });
+  }
+  thinkingSettings(/** @type {boolean} */ enabled) {
+    return { chat_template_kwargs: { enable_thinking: enabled, thinking: enabled } };
   }
 }
 
@@ -108,6 +122,17 @@ export async function loadTensorx() {
 class ProviderOpenrouter extends Provider {
   constructor() {
     super("openrouter");
+    this.additionalSettings = Object.freeze({
+      "provider": { // https://openrouter.ai/docs/guides/routing/provider-selection
+        "require_parameters": true,
+        "allow_fallbacks": false,
+        "data_collection": "deny",
+        "zdr": true,
+      }
+    });
+  }
+  thinkingSettings(/** @type {boolean} */ enabled) {
+    return { reasoning: { enabled: enabled } };
   }
 }
 
@@ -156,6 +181,9 @@ export async function loadOpenrouter() {
 class ProviderMistral extends Provider {
   constructor() {
     super("mistral");
+  }
+  thinkingSettings(/** @type {boolean} */ enabled) {
+    return { reasoning_effort: enabled ? "high" : "none" }; //https://docs.mistral.ai/inference/conversations/reasoning
   }
 }
 

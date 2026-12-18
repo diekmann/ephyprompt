@@ -1,33 +1,6 @@
 "use strict";
 
 export async function llmChat({ provider, model, abortSignal, messages, thinkingEnabled, addResponse }, modelSettings) {
-  let addThinking;
-  let additionalSettings;
-  // TODO: This spagehtti code needs to be upstreamed.
-  switch (provider.name) {
-    case "tensorx":
-      addThinking = { chat_template_kwargs: { enable_thinking: thinkingEnabled, thinking: thinkingEnabled } } // TODO: This is TensorX-style
-      additionalSettings = {
-        "temperature": 0.7 // Default of 1 is a bit too high
-      };
-      break;
-    case "openrouter":
-      addThinking = { reasoning: { enabled: thinkingEnabled } } // TODO: This is OpenRouter-style
-      additionalSettings = {
-        "provider": { // https://openrouter.ai/docs/guides/routing/provider-selection
-          "require_parameters": true,
-          "allow_fallbacks": false,
-          "data_collection": "deny",
-          "zdr": true,
-        }
-      };
-      break;
-    case "mistral":
-      addThinking = { reasoning_effort: thinkingEnabled ? "high" : "none" } //https://docs.mistral.ai/inference/conversations/reasoning
-      break; // TODO: Mistral-style thinking is not yet implemented
-    default:
-      throw new Error(`Unsupported provider: ${provider}`);
-  }
   const response = await fetchWithRetry("/v1/chat/completions", {
     method: "POST",
     signal: abortSignal,
@@ -40,8 +13,8 @@ export async function llmChat({ provider, model, abortSignal, messages, thinking
       model: model,
       messages: messages,
       stream: true,
-      ...addThinking,
-      ...additionalSettings,
+      ...provider.thinkingSettings(thinkingEnabled),
+      ...provider.additionalSettings,
       ...modelSettings
     })
   });
