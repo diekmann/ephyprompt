@@ -108,10 +108,6 @@ Output only the transcription. No introduction or explanations.`
       "role": "user",
       "content": [
         {
-          "type": "text",
-          "text": "Filename: bo.pdf-page-1.png"
-        },
-        {
           "type": "image_url",
           "image_url": {
             "url": imageDataUrl

@@ -1,3 +1,4 @@
+// @ts-check
 "use strict";
 
 export async function llmChat({ provider, model, abortSignal, messages, thinkingEnabled, addResponse }, modelSettings) {
