@@ -10,6 +10,18 @@
  * @property {string} info       - e.g. "$xx/1M tokens, 1M context"
  */
 
+/** Must be initialized with loadModelOptions().
+ * @type {Map<string, ModelOptions>}
+ */
+export const MODEL_OPTIONS = new Map();
+
+export async function loadModelOptions() {
+  // !!EnabledProviderMarkerStart!!
+  const enabledProviders = [loadTensorx, loadOpenrouter, loadMistral]; // Patched at serve time in python, based on available API keys.
+  // !!EnabledProviderMarkerEnd!!
+  await loadAll(MODEL_OPTIONS, enabledProviders)
+}
+
 /** @typedef {any} AssistantMessage */ // TODO: create a type
 
 export class Provider {

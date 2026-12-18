@@ -1,6 +1,6 @@
 "use strict";
 
-import { loadModelOptions, MODEL_OPTIONS } from "./model-discovery.js";
+import { loadModelOptions, MODEL_OPTIONS } from "./provider-model-discovery.js";
 import { llmChat } from "./llm-api.js";
 import { doOCR } from "./ocr-api.js";
 

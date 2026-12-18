@@ -4,6 +4,7 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from collections import Counter
 import base64
+import re
 import json
 import os
 import sys
@@ -39,18 +40,6 @@ if MISTRAL_API_KEY := os.environ.get("MISTRAL_API_KEY"):
 if len(PROVIDERS) == 0:
     raise ValueError("At least one provider API key, such as TENSORX_API_KEY, OPENROUTER_API_KEY, MISTRAL_API_KEY must be set via environment variables.")
 
-# Auto-generated JavaScript, based on available API keys.
-_PROVIDER_LOADERS = ["load"+k.capitalize() for k in PROVIDERS.keys()]
-MODEL_DISCOVERY_JS=r'''"use strict";
-
-import {loadAll, '''+", ".join(_PROVIDER_LOADERS)+r'''} from "./provider-model-discovery.js";
-
-export const MODEL_OPTIONS = new Map();
-export async function loadModelOptions() {
-  await loadAll(MODEL_OPTIONS, ['''+", ".join(_PROVIDER_LOADERS)+'''])
-}
-'''
-
 flag_parser = argparse.ArgumentParser()
 flag_parser.add_argument("--startup-config", type=str, default="startup-config.js", help="Startup configuration file")
 flag_parser.add_argument("--port", type=int, default=3000, help="Port to run the server on, 0 for a random free port")
@@ -65,6 +54,12 @@ def load_file(filename: str) -> bytes:
     with open(file_path, "rb") as fh:
         return fh.read()
 
+# Auto-generated JavaScript, based on available API keys.
+_PROVIDER_LOADERS = "const enabledProviders = ["+", ".join("load"+k.capitalize() for k in PROVIDERS.keys())+"];"
+MODEL_DISCOVERY_JS,n = re.subn(rb"(// !!EnabledProviderMarkerStart!!).*?(// !!EnabledProviderMarkerEnd!!)", _PROVIDER_LOADERS.encode(), load_file("provider-model-discovery.js"), flags=re.DOTALL)
+if n != 1:
+    raise ValueError(f"expected exactly 1 EnabledProviderMarker pair in provider-model-discovery.js, found {n}")
+
 CSP_MAIN = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self' data:; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types pdf-worker;"
 CSP_RESTRICTED = "default-src 'none'; frame-ancestors 'none'; sandbox;"
 CSP_WORKER = "default-src 'none'; connect-src 'self'; script-src 'self' 'wasm-unsafe-eval'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types 'none';"
@@ -74,8 +69,7 @@ STATIC_FILES = {
     "/ephyprompt.html": (load_file("ephyprompt.html"), "text/html; charset=utf-8", CSP_MAIN),
     "/favicon.ico": (load_file("favicon.ico"), "image/x-icon", CSP_RESTRICTED),
     "/style.css": (load_file("style.css"), "text/css; charset=utf-8", CSP_RESTRICTED),
-    "/provider-model-discovery.js": (load_file("provider-model-discovery.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
-    "/model-discovery.js": (MODEL_DISCOVERY_JS.encode(), "application/javascript; charset=utf-8", CSP_RESTRICTED),
+    "/provider-model-discovery.js": (MODEL_DISCOVERY_JS, "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/llm-api.js": (load_file("llm-api.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/ocr-api.js": (load_file("ocr-api.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/pdf-rasterize-worker.js": (load_file("pdf-rasterize-worker.js"), "application/javascript; charset=utf-8", CSP_WORKER),
