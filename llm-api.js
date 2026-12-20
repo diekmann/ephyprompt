@@ -1,6 +1,6 @@
 "use strict";
 
-/** @import { Provider } from "./provider-model-discovery.js" */
+/** @import { Provider } from "./provider.js" */
 
 /**
  * Streams a chat completion from /v1/chat/completions (SSE) and feeds incremental output to `addResponse`.

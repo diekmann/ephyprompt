@@ -56,9 +56,9 @@ def load_file(filename: str) -> bytes:
 
 # Auto-generated JavaScript, based on available API keys.
 _PROVIDER_LOADERS = "const enabledProviders = ["+", ".join("Provider"+k.capitalize()+".loadModels" for k in PROVIDERS.keys())+"];"
-MODEL_DISCOVERY_JS,n = re.subn(rb"(// !!EnabledProviderMarkerStart!!).*?(// !!EnabledProviderMarkerEnd!!)", _PROVIDER_LOADERS.encode(), load_file("provider-model-discovery.js"), flags=re.DOTALL)
+MODEL_DISCOVERY_JS,n = re.subn(rb"(// !!EnabledProviderMarkerStart!!).*?(// !!EnabledProviderMarkerEnd!!)", _PROVIDER_LOADERS.encode(), load_file("provider.js"), flags=re.DOTALL)
 if n != 1:
-    raise ValueError(f"expected exactly 1 EnabledProviderMarker pair in provider-model-discovery.js, found {n}")
+    raise ValueError(f"expected exactly 1 EnabledProviderMarker pair in provider.js, found {n}")
 
 CSP_MAIN = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self' data:; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'none'; require-trusted-types-for 'script'; trusted-types pdf-worker;"
 CSP_RESTRICTED = "default-src 'none'; frame-ancestors 'none'; sandbox;"
@@ -69,7 +69,7 @@ STATIC_FILES = {
     "/ephyprompt.html": (load_file("ephyprompt.html"), "text/html; charset=utf-8", CSP_MAIN),
     "/favicon.ico": (load_file("favicon.ico"), "image/x-icon", CSP_RESTRICTED),
     "/style.css": (load_file("style.css"), "text/css; charset=utf-8", CSP_RESTRICTED),
-    "/provider-model-discovery.js": (MODEL_DISCOVERY_JS, "application/javascript; charset=utf-8", CSP_RESTRICTED),
+    "/provider.js": (MODEL_DISCOVERY_JS, "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/llm-api.js": (load_file("llm-api.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/ocr-api.js": (load_file("ocr-api.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/pdf-rasterize-worker.js": (load_file("pdf-rasterize-worker.js"), "application/javascript; charset=utf-8", CSP_WORKER),

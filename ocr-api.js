@@ -1,7 +1,7 @@
 "use strict";
 
 import { llmChat } from "./llm-api.js";
-import { MODEL_OPTIONS } from "./provider-model-discovery.js";
+import { MODEL_OPTIONS } from "./provider.js";
 
 export async function doOCR(orcprovider, imageDataUrl) {
   switch (orcprovider) {
