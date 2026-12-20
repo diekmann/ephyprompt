@@ -21,7 +21,6 @@ export async function loadModelOptions() {
   await loadAll(MODEL_OPTIONS, enabledProviders)
 }
 
-
 /**
  * @param {Map<string, ModelOptions>} globalModels
  * @param {Array<function(): Promise<Map<string, ModelOptions>>>} loaders
@@ -53,14 +52,14 @@ export class Provider {
    * @param {boolean} enabled
    * @returns {Object}
    */
-  thinkingSettings(enabled) { return {}; }
+  thinkingSettings(enabled) { throw new TypeError("thinkingSettings is an astract method"); }
 
   /**
    * Attach assistant thinking output to a message.
    * @param {AssistantMessage} message
    * @param {string} thinking
    */
-  attachThinking(message, thinking) { }
+  attachThinking(message, thinking) { throw new TypeError("attachThinking is an astract method"); }
 
   toString() {
     return `Provider(${this.name})`
