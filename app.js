@@ -84,7 +84,7 @@ function withHiddenMetadata(obj, key, value = true) {
 }
 
 function createInputBubble(role, parts) {
-  const bubble = htmlTemplates.inputBubble.content.firstElementChild.cloneNode(true);
+  const bubble = /** @type {HTMLElement} */ (document.importNode(htmlTemplates.inputBubble.content, true).firstElementChild);
   bubble.classList.add(role);
   bubble.querySelector(".bubble-label").textContent = role.toUpperCase();
   const content = bubble.querySelector(".content");
@@ -157,7 +157,7 @@ async function copyToClipboard(text, button) {
 }
 
 function createAssistantBubble() {
-  const bubble = htmlTemplates.assistantBubble.content.firstElementChild.cloneNode(true);
+  const bubble = /** @type {HTMLElement} */ (document.importNode(htmlTemplates.assistantBubble.content, true).firstElementChild);
   const copyBtn = bubble.querySelector(".copy-btn");
   const thinking = bubble.querySelector(".thinking");
   const content = bubble.querySelector(".content");
@@ -315,8 +315,8 @@ async function handlePdfSelected(event) {
 
     setPdfStatus(`Added ${pages.length} page${pages.length === 1 ? "" : "s"} from ${file.name} (at ${elements.pdfWidth.value} px)`);
   } catch (error) {
-    console.error("[ephyprompt]", "PDF processing failed", { error: error.message });
-    alert(`Failed to process PDF: ${error.message}`);
+    console.error("[ephyprompt]", "PDF processing failed", error);
+    alert(`Failed to process PDF: ${error}`);
     setPdfStatus(`failed`, false);
   } finally {
     elements.pdfAttachments.value = "";
@@ -392,7 +392,7 @@ async function send(event) {
   } catch (error) {
     cancelAnimationFrame(pendingFrame);
     pendingFrame = null;
-    updateAssistantBubble(assistantBubble, { content: `${assistantText} [ERROR] ERROR: ${error.message}`, thinking: assistantThinking, loading: false });
+    updateAssistantBubble(assistantBubble, { content: `${assistantText} [ERROR] ${error}`, thinking: assistantThinking, loading: false });
     console.warn("[ephyprompt]", "Chat response failed");
   } finally {
     activeRequest = null;
