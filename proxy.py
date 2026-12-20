@@ -55,7 +55,7 @@ def load_file(filename: str) -> bytes:
         return fh.read()
 
 # Auto-generated JavaScript, based on available API keys.
-_PROVIDER_LOADERS = "const enabledProviders = ["+", ".join("load"+k.capitalize() for k in PROVIDERS.keys())+"];"
+_PROVIDER_LOADERS = "const enabledProviders = ["+", ".join("Provider"+k.capitalize()+".loadModels" for k in PROVIDERS.keys())+"];"
 MODEL_DISCOVERY_JS,n = re.subn(rb"(// !!EnabledProviderMarkerStart!!).*?(// !!EnabledProviderMarkerEnd!!)", _PROVIDER_LOADERS.encode(), load_file("provider-model-discovery.js"), flags=re.DOTALL)
 if n != 1:
     raise ValueError(f"expected exactly 1 EnabledProviderMarker pair in provider-model-discovery.js, found {n}")
