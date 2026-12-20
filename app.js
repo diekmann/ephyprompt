@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-check
 // TODO: enable type check on main
 "use strict";
 
@@ -7,27 +7,27 @@ import { llmChat } from "./llm-api.js";
 import { doOCR } from "./ocr-api.js";
 
 const elements = {
-  model: document.getElementById("model"),
-  modelInfo: document.getElementById("model-info"),
-  thinking: document.getElementById("thinking"),
-  textAttachments: document.getElementById("text-attachments"),
-  imageAttachments: document.getElementById("image-attachments"),
-  pdfAttachments: document.getElementById("pdf-attachments"),
-  pdfStatus: document.getElementById("pdf-status"),
-  pdfStatusDot: document.getElementById("pdf-status-dot"),
-  pdfStatusText: document.getElementById("pdf-status-text"),
-  pdfWidth: document.getElementById("pdf-width"),
-  useOcr: document.getElementById("use-ocr"),
-  downloadChatLink: document.getElementById("download-chat-link"),
-  messages: document.getElementById("messages"),
-  composer: document.getElementById("composer"),
-  input: document.getElementById("input"),
-  send: document.getElementById("send")
+  model: /** @type {HTMLSelectElement} */ (document.getElementById("model")),
+  modelInfo: /** @type {HTMLElement} */ (document.getElementById("model-info")),
+  thinking: /** @type {HTMLInputElement} */ (document.getElementById("thinking")),
+  textAttachments: /** @type {HTMLInputElement} */ (document.getElementById("text-attachments")),
+  imageAttachments: /** @type {HTMLInputElement} */ (document.getElementById("image-attachments")),
+  pdfAttachments: /** @type {HTMLInputElement} */ (document.getElementById("pdf-attachments")),
+  pdfStatus: /** @type {HTMLElement} */ (document.getElementById("pdf-status")),
+  pdfStatusDot: /** @type {HTMLElement} */ (document.getElementById("pdf-status-dot")),
+  pdfStatusText: /** @type {HTMLElement} */ (document.getElementById("pdf-status-text")),
+  pdfWidth: /** @type {HTMLInputElement} */ (document.getElementById("pdf-width")),
+  useOcr: /** @type {HTMLSelectElement} */ (document.getElementById("use-ocr")),
+  downloadChatLink: /** @type {HTMLAnchorElement} */ (document.getElementById("download-chat-link")),
+  messages: /** @type {HTMLElement} */ (document.getElementById("messages")),
+  composer: /** @type {HTMLFormElement} */ (document.getElementById("composer")),
+  input: /** @type {HTMLTextAreaElement} */ (document.getElementById("input")),
+  send: /** @type {HTMLButtonElement} */ (document.getElementById("send")),
 };
 
 const htmlTemplates = {
-  inputBubble: document.getElementById("tpl-bubble-input"),
-  assistantBubble: document.getElementById("tpl-bubble-assistant"),
+  inputBubble: /** @type {HTMLTemplateElement} */ (document.getElementById("tpl-bubble-input")),
+  assistantBubble: /** @type {HTMLTemplateElement} */ (document.getElementById("tpl-bubble-assistant")),
 };
 
 function renderModelOptions() {
