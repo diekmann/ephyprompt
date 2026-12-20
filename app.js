@@ -86,7 +86,7 @@ function createInputBubble(role, parts) {
   const bubble = /** @type {HTMLElement} */ (document.importNode(htmlTemplates.inputBubble.content, true).firstElementChild);
   bubble.classList.add(role);
   bubble.querySelector(".bubble-label").textContent = role.toUpperCase();
-  const content = bubble.querySelector(".content");
+  const content = /** @type {HTMLElement} */ (bubble.querySelector(".content"));
 
   for (const item of parts) {
     switch (item.type) {
@@ -157,10 +157,10 @@ async function copyToClipboard(text, button) {
 
 function createAssistantBubble() {
   const bubble = /** @type {HTMLElement} */ (document.importNode(htmlTemplates.assistantBubble.content, true).firstElementChild);
-  const copyBtn = bubble.querySelector(".copy-btn");
-  const thinking = bubble.querySelector(".thinking");
-  const content = bubble.querySelector(".content");
-  const status = bubble.querySelector(".assistant-status");
+  const copyBtn = /** @type {HTMLElement} */ (bubble.querySelector(".copy-btn"));
+  const thinking = /** @type {HTMLElement} */ (bubble.querySelector(".thinking"));
+  const content = /** @type {HTMLElement} */ (bubble.querySelector(".content"));
+  const status = /** @type {HTMLElement} */ (bubble.querySelector(".assistant-status"));
 
   copyBtn.addEventListener("click", () => copyToClipboard(content.textContent, copyBtn));
 
