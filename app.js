@@ -1,5 +1,4 @@
 // @ts-check
-// TODO: enable type check on main
 "use strict";
 
 import { loadModelOptions, MODEL_OPTIONS } from "./provider-model-discovery.js";
