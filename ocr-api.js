@@ -11,7 +11,9 @@ export async function doOCR(orcprovider, imageDataUrl) {
       return await mistralOCR("mistral-ocr-4-1", imageDataUrl);
     case "tensorx:qwen/qwen4-35b-a3b": {
       const modelConfig = MODEL_OPTIONS.get("tensorx:qwen/qwen4-35b-a3b");
-      console.log("[orc] VLM OCR using", modelConfig)
+      if (!modelConfig) {
+        throw new Error(`model ${orcprovider} not found.`);
+      }
       return await vlmOCR(modelConfig.provider, modelConfig.model, imageDataUrl);
     }
     default:
@@ -61,7 +63,7 @@ async function mistralOCR(model, imageDataUrl) {
   if (!response.ok) {
     throw new Error(`Fetch Request failed: HTTP ${response.status}: ${await response.text()}`);
   }
-  if (!response.headers.get("content-type").toLowerCase().startsWith("application/json")) {
+  if (!response.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
     throw new Error(`Expected JSON, got ${response.headers.get("content-type") || "missing Content-Type"}`);
   }
   if (!response.body) {

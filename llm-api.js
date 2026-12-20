@@ -1,4 +1,3 @@
-// @ts-check
 "use strict";
 
 /** @import { Provider } from "./provider-model-discovery.js" */
@@ -9,7 +8,7 @@
  * @param {object} params
  * @param {Provider} params.provider
  * @param {string} params.model - e.g. "deepseek/deepseek-v4.1-flash"
- * @param {AbortSignal} params.abortSignal
+ * @param {AbortSignal | null} params.abortSignal
  * @param {Object[]} params.messages - /v1/chat/completions messages.
  * @param {boolean} params.thinkingEnabled - enable reasoning for the LLM.
  * @param {function({content: string, thinking: string}): void} params.addResponse - Callback invoked with each streamed delta.
@@ -129,7 +128,7 @@ function processSSEBuffer(buffer, processData) {
     try {
       processData(JSON.parse(dataLine));
     } catch (error) {
-      console.log("[llmapi]", "Failed to parse SSE payload", { dataLine, error: error.message });
+      console.log("[llmapi]", "Failed to parse SSE payload", { dataLine, error: error });
       alert(error);
     }
   }

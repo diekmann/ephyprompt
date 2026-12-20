@@ -1,4 +1,3 @@
-// @ts-check
 "use strict";
 
 /**
@@ -21,8 +20,6 @@ export async function loadModelOptions() {
   // !!EnabledProviderMarkerEnd!!
   await loadAll(MODEL_OPTIONS, enabledProviders)
 }
-
-/** @typedef {any} AssistantMessage */ // TODO: create a type
 
 export class Provider {
   constructor(/** @type {"tensorx" | "openrouter" | "mistral"} */ providerId) {

@@ -1,9 +1,11 @@
 {
   "compilerOptions": {
-    "checkJs": false, // TODO: enable everywhere
+    "target": "ESNext",
+    "checkJs": true,
     "strict": true,
-    "noEmit": true
+    "noEmit": true,
+    "noImplicitAny": false // TODO: enable
   },
-  "include": ["**/*.js"],
+  "include": ["**/*.js", "**/*.d.ts"],
   "exclude": ["node_modules"]
 }
