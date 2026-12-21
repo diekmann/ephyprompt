@@ -2,7 +2,7 @@ import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { llmChat } from "./llm-api.js";
-import { ProviderTensorx } from "./provider.js";
+import { ProviderTensorx, ProviderMistral } from "./provider.js";
 
 describe('llmChat TensorX', () => {
   const provider = new ProviderTensorx();
@@ -78,4 +78,51 @@ data: [DONE]
     t.after(() => fetchMock.mock.restore());
   });
 
+});
+
+
+describe('llmChat Mistral', () => {
+  const provider = new ProviderMistral();
+
+  it('Mistral Thinking Streaming Request with thinking text overlay', async (t) => {
+    const fetchMock = mock.method(globalThis, 'fetch', async (url) => {
+      assert.equal(url, '/v1/chat/completions');
+      // curl -N -s -i  https://api.mistral.ai/v1/chat/completions -H "Content-Type: application/json" -H "Authorization: Bearer ${MISTRAL_API_KEY:?}" -d '{"model": "mistral-large-4", "messages": [{"role": "user", "content": "Test, just say hello!"}], "reasoning_effort":"high", "stream": true}'
+      // Thinking and content can appear together.
+      return new Response(
+        String.raw`data: {"id":"someid","object":"chat.completion.chunk","created":1797854480,"model":"mistral-large-4","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}
+
+data: {"id":"someid","object":"chat.completion.chunk","created":1797854480,"model":"mistral-large-4","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"The user wants"}]}]},"finish_reason":null}],"p":"abcdefghijklmnopqrstuvwx"}
+
+data: {"id":"someid","object":"chat.completion.chunk","created":1797854480,"model":"mistral-large-4","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":" me to say hello [...]"}]}]},"finish_reason":null}],"p":"abcdefghijklm"}
+
+data: {"id":"someid","object":"chat.completion.chunk","created":1797854480,"model":"mistral-large-4","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":" stop the thinking, start greeting."}]},{"type":"text","text":"Hello!"}]},"finish_reason":null}],"p":"abcdefghijklmnopqrstuvwxyz0123456"}
+
+data: {"id":"someid","object":"chat.completion.chunk","created":1797854480,"model":"mistral-large-4","choices":[{"index":0,"delta":{"content":" 👋"},"finish_reason":"stop"}],"usage":{"prompt_tokens":21,"total_tokens":70,"completion_tokens":49,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":42},"service_tier":"standard"},"p":"abcdefghijklmno"}
+
+data: [DONE]
+
+`,
+        { status: 200, headers: { 'content-type': 'text/event-stream' } }
+      );
+    });
+
+    const messages = [];
+    let assistantText = "";
+    let assistantThinking = "";
+    const addResponse = ({ content, thinking }) => {
+      assistantText += content;
+      assistantThinking += thinking;
+    }
+
+    await llmChat({ provider, model: "mistral-large-4", abortSignal: null, messages, thinkingEnabled: true, addResponse }, {});
+
+    assert.deepEqual(messages, []); // Doesn't add to messages (yet)
+    assert.equal(fetchMock.mock.callCount(), 1);
+
+    assert.equal(assistantThinking, "The user wants me to say hello [...] stop the thinking, start greeting.");
+    assert.equal(assistantText, "Hello! 👋");
+
+    t.after(() => fetchMock.mock.restore());
+  });
 });

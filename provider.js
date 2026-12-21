@@ -218,7 +218,8 @@ class ProviderOpenrouter extends Provider {
 }
 
 
-class ProviderMistral extends Provider {
+// TODO: exported just for testing, should be private, maybe mock the model loading better.
+export class ProviderMistral extends Provider {
   constructor() {
     super("mistral");
   }
