@@ -27,9 +27,6 @@ export async function loadModelOptions() {
  * @returns {Promise<void>}
  */
 export async function loadAll(globalModels, loaders) {
-  if (!(globalModels instanceof Map) || !Array.isArray(loaders) || !loaders.every(l => typeof l === "function")) {
-    throw new Error("loadAll type error")
-  }
   const settled = await Promise.allSettled(loaders.map(f => Promise.try(f)));
   for (const [i, result] of settled.entries()) {
     if (result.status === 'fulfilled') {
