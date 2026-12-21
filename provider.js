@@ -71,7 +71,8 @@ export class Provider {
   static async loadModels() { throw new TypeError("loadModels is an astract function"); }
 }
 
-class ProviderTensorx extends Provider {
+// TODO: exported just for testing, should be private, maybe mock the model loading better.
+export class ProviderTensorx extends Provider {
   constructor() {
     super("tensorx");
     this.additionalSettings = Object.freeze({

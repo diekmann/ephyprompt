@@ -96,4 +96,10 @@ npm install mupdf
 ls | TENSORX_API_KEY=XXX OPENROUTER_API_KEY=YYY MISTRAL_API_KEY=ZZZ entr -r python3 proxy.py
 ```
 
+```sh
+npm install --save-dev @types/node
+node --test
+```
+
+
 The minimal set of required mupdf files are also checked into the repo for convenience, so you don't need `npm` to just use it.
