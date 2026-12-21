@@ -16,7 +16,7 @@
  * @returns {Promise<void>}
  * @throws {Error} on HTTP errors, non-SSE responses, malformed streams, or a `finish_reason` other than "stop".
  */
-export async function llmChat({ provider, model, abortSignal, messages, thinkingEnabled, addResponse }, modelSettings) {
+export async function llmChat({ provider, model, abortSignal, messages, thinkingEnabled, addResponse }, modelSettings = {}) {
   const response = await fetchWithRetry("/v1/chat/completions", {
     method: "POST",
     signal: abortSignal,
