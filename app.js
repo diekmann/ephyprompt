@@ -53,7 +53,7 @@ function renderModelOptions() {
 
 function updateModelControls() {
   const model = MODEL_OPTIONS.get(elements.model.value);
-  const prevProvider = messages.findLast(m => m._hidden_llm_provider)?._hidden_llm_provider;
+  const prevProvider = messages.findLast(m => m[ephyMetaLLMProvider])?.[ephyMetaLLMProvider];
   if (prevProvider && prevProvider !== model.provider.name) {
     alert(`Old messages were sent to provider ${prevProvider}. Chat messages are not fully compatible between providers, so switching to Provider ${model.provider.name} may cause issues.`);
   }
@@ -72,7 +72,8 @@ const pendingContent = []; // content that has been added but not yet sent.
 
 let activeRequest = null;
 
-// TODO: make this a Symbol name?
+const ephyMetaOnlyRenderAbbreviated = Symbol("ephy_meta_only_render_abbreviated");
+const ephyMetaLLMProvider = Symbol("ephy_meta_llm_provider");
 // Attach internal metadata to `messages`, which will not be sent to the API.
 function withHiddenMetadata(obj, key, value = true) {
   Object.defineProperty(obj, key, {
@@ -91,7 +92,7 @@ function createInputBubble(role, parts) {
   for (const item of parts) {
     switch (item.type) {
       case "text": {
-        if (item._hidden_only_render_abbreviated) {
+        if (item[ephyMetaOnlyRenderAbbreviated]) {
           content.appendChild(textPreviewLink(item.text));
         } else {
           const text = document.createElement("div");
@@ -203,7 +204,7 @@ function addTextToPendingContent(nameDataURLPairs) {
     content.push(withHiddenMetadata({
       type: "text",
       text: attachment.content
-    }, "_hidden_only_render_abbreviated"));
+    }, ephyMetaOnlyRenderAbbreviated));
   }
   createInputBubble("user", content);
   pendingContent.push(...content);
@@ -379,7 +380,7 @@ async function send(event) {
       content: [{ type: "text", text: assistantText }]
     };
     modelConfig.provider.attachThinking(m, assistantThinking);
-    messages.push(withHiddenMetadata(m, "_hidden_llm_provider", modelConfig.provider.name));
+    messages.push(withHiddenMetadata(m, ephyMetaLLMProvider, modelConfig.provider.name));
   } catch (error) {
     cancelAnimationFrame(pendingFrame);
     pendingFrame = null;
