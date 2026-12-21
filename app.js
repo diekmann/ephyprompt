@@ -62,8 +62,8 @@ function updateModelControls() {
   const supportsImages = Boolean(model?.supportsImages);
   elements.imageAttachments.disabled = !supportsImages;
   elements.imageAttachments.title = supportsImages ? "Attach one or more images" : "Image uploads are not available for the selected model";
-  elements.pdfAttachments.disabled = !supportsImages; // TODO: or elements.useOcr.value !== "none";
-  elements.pdfAttachments.title = supportsImages ? "Upload a PDF; each page will be rasterized to a PNG" : "Image uploads are not available for the selected model";
+  elements.pdfAttachments.disabled = !supportsImages && elements.useOcr.value === "none";
+  elements.pdfAttachments.title = "Upload a PDF; each page will be rasterized or OCR'ed";
 }
 
 
@@ -274,17 +274,9 @@ async function handlePdfSelected(event) {
   const file = event.target.files?.[0];
   if (!file) return;
 
-  const modelConfig = MODEL_OPTIONS.get(elements.model.value);
-  if (!modelConfig?.supportsImages) {
-    alert("The selected model does not support image uploads.");
-    elements.pdfAttachments.value = "";
-    return;
-  }
-
   setPdfStatus(`Rasterizing ${file.name}…`, true);
   elements.pdfAttachments.disabled = true;
   elements.send.disabled = true;
-
 
   try {
     console.log("[ephyprompt]", "PDF rasterization. Width:", elements.pdfWidth.value, "Filename:", file.name);
@@ -407,6 +399,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   loadModelOptions().then(() => renderModelOptions());
   elements.model.addEventListener("change", updateModelControls);
+  elements.useOcr.addEventListener("change", updateModelControls); // enables non-vision models to accept pdfs.
   elements.textAttachments.addEventListener("change", handleTextSelected);
   elements.imageAttachments.addEventListener("change", handleImagesSelected);
   elements.pdfAttachments.addEventListener("change", handlePdfSelected);
