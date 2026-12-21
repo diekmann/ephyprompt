@@ -75,7 +75,7 @@ let activeRequest = null;
 const ephyMetaOnlyRenderAbbreviated = Symbol("ephy_meta_only_render_abbreviated");
 const ephyMetaLLMProvider = Symbol("ephy_meta_llm_provider");
 // Attach internal metadata to `messages`, which will not be sent to the API.
-function withHiddenMetadata(obj, key, value = true) {
+function withHiddenMetadata(/** @type {Object} */ obj, /** @type {ephyMetaOnlyRenderAbbreviated | ephyMetaLLMProvider} */ key, /** @type {any} */ value = true) {
   Object.defineProperty(obj, key, {
     value: value,
     enumerable: false
