@@ -101,5 +101,11 @@ npm install --save-dev @types/node
 node --test
 ```
 
+Check size
+
+```sh
+cat proxy.py style.css ephyprompt.html $(find . -maxdepth 1 -name '*.js' ! -name '*test*') | wc -l
+```
+
 
 The minimal set of required mupdf files are also checked into the repo for convenience, so you don't need `npm` to just use it.
