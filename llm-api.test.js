@@ -103,7 +103,7 @@ data: {"id":"someid","object":"chat.completion.chunk","created":1797854480,"mode
 data: [DONE]
 
 `,
-        { status: 200, headers: { 'content-type': 'text/event-stream' } }
+        { status: 200, headers: { 'content-type': 'text/event-stream; charset=utf-8' } }
       );
     });
 
