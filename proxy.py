@@ -177,7 +177,6 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/v1/chat/completions":
             print(f"[proxy] will send request: {summarize_chatcompletion_payload(payload, body)}")
 
-        # TODO: dedup and make fwd_request_to_provider method
         provider = self.headers.get("X-Ephy-Provider")
         if not provider or provider not in PROVIDERS:
             self.send_error(400, "Missing or invalid X-Ephy-Provider")
