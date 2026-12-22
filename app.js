@@ -299,7 +299,7 @@ async function handlePdfSelected(event) {
       for (const p of pages) {
         setPdfStatus(`OCR for page ${p.name} (of ${pages.length})…`, true);
         const text = await doOCR(ocrProvider, p.url);
-        addTextToPendingContent([{ name: p.name, content: text }]); // TODO: only add them all at once if success.
+        addTextToPendingContent([{ name: p.name, content: text }]); // TODO: only add them all at once if success. Refactor to live refresh the inputBubble on new files
       }
     }
 
