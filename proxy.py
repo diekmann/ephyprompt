@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A tiny proxy to make requests to the LLM API, since the API may not accept request from a browser due to CORS."""
 
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from collections import Counter
 import base64
 import re
@@ -233,6 +233,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("localhost", args.port), Handler)
+    server = HTTPServer(("localhost", args.port), Handler)
     print(f"EphyPrompt running at http://localhost:{server.server_address[1]}/")
     server.serve_forever()

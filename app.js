@@ -296,12 +296,10 @@ async function handlePdfSelected(event) {
       const ocrProvider = elements.useOcr.value;
       console.log("[ephyprompt]", `Starting PDF OCR for ${pages.map(p => p.name).join(", ")} using ${ocrProvider}`);
       setPdfStatus(`Starting OCR…`, true);
-      const OCR_CONCURRENCY = 10;
-      for (let i = 0; i < pages.length; i += OCR_CONCURRENCY) {
-        const batch = pages.slice(i, i + OCR_CONCURRENCY);
-        setPdfStatus(`OCR for pages ${i + 1}...${i + batch.length} (of ${pages.length})…`, true);
-        const texts = await Promise.all(batch.map(({ name, url }) => doOCR(ocrProvider, url)));
-        addTextToPendingContent(batch.map(({ name, url }, j) => ({ name: name, content: texts[j] })));
+      for (const p of pages) {
+        setPdfStatus(`OCR for page ${p.name} (of ${pages.length})…`, true);
+        const text = await doOCR(ocrProvider, p.url);
+        addTextToPendingContent([{ name: p.name, content: text }]); // TODO: only add them all at once if success.
       }
     }
 
