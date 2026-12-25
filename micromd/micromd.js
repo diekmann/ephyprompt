@@ -17,7 +17,7 @@ const BLOCK_START = /^(?: {0,3}(?:#{1,6}\s|>|(?:[-+*]|\d+\.)\s)| {0,3}(?:`{3,}|~
  * @param {DocumentLike} [documentRef]
  * @returns {ElementLike} The parent element.
  */
-export function render(markdown, parent, documentRef = parent.ownerDocument ?? globalThis.document) {
+export function renderMarkdown(markdown, parent, documentRef = parent.ownerDocument ?? globalThis.document) {
     if (!parent || typeof parent.appendChild !== 'function') throw new TypeError('A DOM parent element is required.');
     if (!documentRef || typeof documentRef.createElement !== 'function' || typeof documentRef.createTextNode !== 'function') throw new TypeError('A document with createElement and createTextNode is required.');
 
@@ -214,7 +214,3 @@ function renderInline(source, parent, doc) {
     }
     flush();
 }
-
-/** Alias kept intentionally simple for consumers who prefer a verb. */
-export const renderMarkdown = render;
-export default render;

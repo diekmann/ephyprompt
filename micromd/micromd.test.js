@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { render } from './micromd.js';
+import { renderMarkdown } from './micromd.js';
 
 // Small DOM mock. MicroMD intentionally needs only elements and text nodes.
 class MockText {
@@ -23,7 +23,7 @@ function createMinimalDocument() {
     const document = { createElement(tag) { return new MockElement(tag, document); }, createTextNode(text) { return new MockText(text); } };
     return document;
 }
-function renderHTML(markdown) { const document = createMinimalDocument(); const parent = document.createElement('div'); render(markdown, parent, document); return parent.innerHTML; }
+function renderHTML(markdown) { const document = createMinimalDocument(); const parent = document.createElement('div'); renderMarkdown(markdown, parent, document); return parent.innerHTML; }
 
 describe('MicroMD block syntax', () => {
     const cases = [
@@ -63,5 +63,5 @@ describe('MicroMD safety and streaming behavior', () => {
     it('does not create links or images', () => assert.equal(renderHTML('[label](https://example.com) ![alt](image.png)'), '<p>[label](https://example.com) ![alt](image.png)</p>'));
     it('escapes text through text nodes', () => assert.equal(renderHTML('A & B < C > D'), '<p>A &amp; B &lt; C &gt; D</p>'));
     it('renders incomplete chunks verbatim when delimiters are not closed', () => assert.equal(renderHTML('Text **bold\n```js\nunfinished'), '<p>Text **bold</p><div class="micromd-code-language">js</div><pre><code class="language-js">unfinished</code></pre>'));
-    it('replaces previous content on every render', () => { const document = createMinimalDocument(); const parent = document.createElement('div'); render('Old', parent, document); render('New', parent, document); assert.equal(parent.innerHTML, '<p>New</p>'); });
+    it('replaces previous content on every render', () => { const document = createMinimalDocument(); const parent = document.createElement('div'); renderMarkdown('Old', parent, document); renderMarkdown('New', parent, document); assert.equal(parent.innerHTML, '<p>New</p>'); });
 });
