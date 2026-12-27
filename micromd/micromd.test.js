@@ -135,6 +135,8 @@ describe('MicroMD inline syntax', () => {
         ['code keeps markup literal', '`<img src=x onerror=alert(1)>`', '<p><code>&lt;img src=x onerror=alert(1)&gt;</code></p>'],
         ['unclosed emphasis stays literal', 'This is **unfinished', '<p>This is **unfinished</p>'],
         ['unclosed code stays literal', 'This is `unfinished', '<p>This is `unfinished</p>']
+        // TODO: potential bugs: Markdown escape characters
+        // TODO: render backticks insisde inline code blocks, e.g, ` ```css ` should just show an escaped start of a CSS code block.
     ];
     for (const [name, markdown, expected] of cases) {
         it(name, () => assert.equal(renderHTML(markdown), expected));
