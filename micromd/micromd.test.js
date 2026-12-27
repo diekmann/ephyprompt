@@ -15,6 +15,33 @@ class MockText {
     }
 }
 
+class MockFragment {
+    constructor(ownerDocument) {
+        this.nodeType = 11;
+        this.ownerDocument = ownerDocument;
+        this.children = [];
+        this.parentNode = null;
+    }
+
+    appendChild(child) {
+        if (child.parentNode) {
+            child.parentNode.removeChild(child);
+        }
+        this.children.push(child);
+        child.parentNode = this;
+        return child;
+    }
+
+    removeChild(child) {
+        const index = this.children.indexOf(child);
+        if (index >= 0) {
+            this.children.splice(index, 1);
+        }
+        child.parentNode = null;
+        return child;
+    }
+}
+
 class MockElement {
     constructor(tag, ownerDocument) {
         this.nodeType = 1;
@@ -30,6 +57,13 @@ class MockElement {
     }
 
     appendChild(child) {
+        // Like the real DOM: inserting a DocumentFragment inserts its children.
+        if (child.nodeType === 11) {
+            for (const node of [...child.children]) { // Copy, because moving each node mutates child.children.
+                this.appendChild(node);
+            }
+            return child;
+        }
         if (child.parentNode) {
             child.parentNode.removeChild(child);
         }
@@ -90,6 +124,9 @@ function createMinimalDocument() {
         },
         createTextNode(text) {
             return new MockText(text);
+        },
+        createDocumentFragment() {
+            return new MockFragment(document);
         }
     };
     return document;
