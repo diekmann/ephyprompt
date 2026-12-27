@@ -306,10 +306,12 @@ async function handlePdfSelected(event) {
       const ocrProvider = elements.useOcr.value;
       console.log("[ephyprompt]", `Starting PDF OCR for ${pages.map(p => p.name).join(", ")} using ${ocrProvider}`);
       setPdfStatus(`Starting OCR…`, true);
+      const inputBubble = createInputBubble("user");
       for (const p of pages) {
         setPdfStatus(`OCR for page ${p.name} (of ${pages.length})…`, true);
         const text = await doOCR(ocrProvider, p.url);
-        addTextToPendingContent(createInputBubble("user"), [{ name: p.name, content: text }]); // TODO: only add them all at once if success. Refactor to live refresh the inputBubble on new files
+        addTextToPendingContent(inputBubble, [{ name: p.name, content: text }]);
+        // TODO(optional): on error, show the OCR bur with a warning that this was aborted due to error and is not attached. Catch exceptions, do not attach.
       }
     }
 
