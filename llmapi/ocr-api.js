@@ -103,23 +103,8 @@ async function vlmOCR(provider, model, imageDataUrl, additionalOcrSettings) {
       "content": [
         {
           "type": "text",
-          // TODO: go back to the simple prompt based on OvisOCR3 Technical Report prompts.
-          "text": `You are an OCR engine. Your task is to transcribe the image faithfully.
-
-Rules:
-1. Extract all readable text in natural human reading order.
-2. Preserve original wording, spelling, capitalization, and numbers.
-3. Output a single Markdown document.
-4. For text, do not translate, summarize, interpret, or paraphrase. But do describe visual elements which cannot be transcribed verbatim. Add annotations, e.g., when something was handwritten or underlined.
-5. For tables of contents, preserve each entry and its corresponding page number.
-6. Replace visual dot leaders with a single space. Never reproduce repeated dots, periods, dashes, or other decorative filler characters.
-7. Never generate repeated characters or text to fill whitespace.
-8. If text is unreadable, mark it as [illegible].
-9. Describe meaningful visual elements that cannot be transcribed.
-
-IMPORTANT: Every line of the output must represent actual content visible in the image. Never invent content or extend decorative patterns.
-
-Output only the transcription. No introduction or explanations.`
+          // Losely based on OvisOCR3 Technical Report prompts.
+          "text": `Extract all readable content from the image in natural human reading order and output the result as a single Markdown document. Transcribe all text and visual elements as standard Markdown, describe visual elements which cannot be transcribed. Preserve the original text verbatim without translation or paraphrasing. Just output this OCR, no preceding text, don't put it into code blocks.`
         }
       ]
     },
