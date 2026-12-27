@@ -200,11 +200,13 @@ function updateAssistantBubble(assistantBubble, { content, thinking, loading }) 
 async function handleTextSelected() {
   const files = Array.from(elements.textAttachments.files || []);
   const picked = await Promise.all(files.map(async (file) => ({ name: file.name, content: await file.text() }))); // may contain gibberish on non-text files.
-  addTextToPendingContent(createInputBubble("user"), picked);
+  const text = textForPendingContent(picked);
+  updateInputBubble(createInputBubble("user"), { content: text });
+  pendingContent.push(...text);
   elements.textAttachments.value = "";
 }
 
-function addTextToPendingContent(inputBubble, nameDataURLPairs) {
+function textForPendingContent(nameDataURLPairs) {
   const content = [];
   for (const attachment of nameDataURLPairs) {
     content.push({
@@ -216,8 +218,7 @@ function addTextToPendingContent(inputBubble, nameDataURLPairs) {
       text: attachment.content
     }, ephyMetaOnlyRenderAbbreviated));
   }
-  updateInputBubble(inputBubble, { content });
-  pendingContent.push(...content);
+  return content;
 }
 
 async function handleImagesSelected() {
@@ -307,12 +308,16 @@ async function handlePdfSelected(event) {
       console.log("[ephyprompt]", `Starting PDF OCR for ${pages.map(p => p.name).join(", ")} using ${ocrProvider}`);
       setPdfStatus(`Starting OCR…`, true);
       const inputBubble = createInputBubble("user");
+      const content = [];
       for (const p of pages) {
         setPdfStatus(`OCR for page ${p.name} (of ${pages.length})…`, true);
-        const text = await doOCR(ocrProvider, p.url);
-        addTextToPendingContent(inputBubble, [{ name: p.name, content: text }]);
+        const ocrText = await doOCR(ocrProvider, p.url);
+        const llmTextAttachment = textForPendingContent([{ name: p.name, content: ocrText }]);
+        updateInputBubble(inputBubble, { content: llmTextAttachment });
+        content.push(...llmTextAttachment);
         // TODO(optional): on error, show the OCR bur with a warning that this was aborted due to error and is not attached. Catch exceptions, do not attach.
       }
+      pendingContent.push(...content);
     }
 
     setPdfStatus(`Added ${pages.length} page${pages.length === 1 ? "" : "s"} from ${file.name} (at ${elements.pdfWidth.value} px)`);
