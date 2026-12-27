@@ -308,16 +308,20 @@ async function handlePdfSelected(event) {
       console.log("[ephyprompt]", `Starting PDF OCR for ${pages.map(p => p.name).join(", ")} using ${ocrProvider}`);
       setPdfStatus(`Starting OCR…`, true);
       const inputBubble = createInputBubble("user");
-      const content = [];
-      for (const p of pages) {
-        setPdfStatus(`OCR for page ${p.name} (of ${pages.length})…`, true);
-        const ocrText = await doOCR(ocrProvider, p.url);
-        const llmTextAttachment = textForPendingContent([{ name: p.name, content: ocrText }]);
-        updateInputBubble(inputBubble, { content: llmTextAttachment });
-        content.push(...llmTextAttachment);
-        // TODO(optional): on error, show the OCR bur with a warning that this was aborted due to error and is not attached. Catch exceptions, do not attach.
+      try {
+        const content = [];
+        for (const p of pages) {
+          setPdfStatus(`OCR for page ${p.name} (of ${pages.length})…`, true);
+          const ocrText = await doOCR(ocrProvider, p.url);
+          const llmTextAttachment = textForPendingContent([{ name: p.name, content: ocrText }]);
+          updateInputBubble(inputBubble, { content: llmTextAttachment });
+          content.push(...llmTextAttachment);
+        }
+        pendingContent.push(...content);
+      } catch (error) {
+        updateInputBubble(inputBubble, { content: [{ type: "text", text: `ERROR: OCR for ${file.name} failed! ⚠️THIS BLOCK IS NOT ATTACHED TO THE LLM⚠️` }] });
+        throw error;
       }
-      pendingContent.push(...content);
     }
 
     setPdfStatus(`Added ${pages.length} page${pages.length === 1 ? "" : "s"} from ${file.name} (at ${elements.pdfWidth.value} px)`);
