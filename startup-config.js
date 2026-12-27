@@ -6,11 +6,18 @@ window.EPHYPROMPT_STARTUP_MESSAGES = [
     { role: "system", content: [{ type: "text", text: "Your name is Ephy. You are a helpful assistant." }] },
     { role: "assistant", content: `Here's a quick sample:
 
-**Bold**, *italic*, and \`inline code\`.
+## Headings
+### Subheading
+#### Smaller still
+
+**Bold**, *italic*, ***both***, ~~strikethrough~~, and \`inline code\`.
 
 - Bullet item one
 - Bullet item two
   - Nested item
+
+* my preferred list
+  * style
 
 1. Ordered one
 2. Ordered two
