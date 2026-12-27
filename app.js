@@ -1,9 +1,9 @@
 // @ts-check
 "use strict";
 
-import { loadModelOptions, MODEL_OPTIONS } from "./provider.js";
-import { llmChat } from "./llm-api.js";
-import { doOCR } from "./ocr-api.js";
+import { loadModelOptions, MODEL_OPTIONS } from "./llmapi/provider.js";
+import { llmChat } from "./llmapi/llm-api.js";
+import { doOCR } from "./llmapi/ocr-api.js";
 import { renderMarkdown } from './micromd/micromd.js';
 
 const elements = {

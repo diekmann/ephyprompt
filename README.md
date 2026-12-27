@@ -93,7 +93,7 @@ Opening `ephy.bat` now opens a black terminal with the local webserver logs and 
 
 ```sh
 npm install mupdf
-ls | TENSORX_API_KEY=XXX OPENROUTER_API_KEY=YYY MISTRAL_API_KEY=ZZZ entr -r python3 proxy.py
+ls *.js *.css *.html *.py micromd/* llmapi/* | TENSORX_API_KEY=XXX OPENROUTER_API_KEY=YYY MISTRAL_API_KEY=ZZZ entr -r python3 proxy.py
 ```
 
 ```sh
