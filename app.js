@@ -84,33 +84,38 @@ function withHiddenMetadata(/** @type {Object} */ obj, /** @type {ephyMetaOnlyRe
   return obj;
 }
 
-function createInputBubble(role, parts) {
+function createInputBubble(/** @type{"user" | "system"} */ role) {
   const bubble = /** @type {HTMLElement} */ (document.importNode(htmlTemplates.inputBubble.content, true).firstElementChild);
   bubble.classList.add(role);
   bubble.querySelector(".bubble-label").textContent = role.toUpperCase();
   const content = /** @type {HTMLElement} */ (bubble.querySelector(".content"));
 
-  for (const item of parts) {
+  elements.messages.appendChild(bubble);
+  bubble.scrollIntoView({ behavior: "smooth", block: "end" });
+
+  return { bubble, content };
+}
+
+// Appends content.
+function updateInputBubble(inputBubble, { content }) {
+  for (const item of content) {
     switch (item.type) {
       case "text": {
         if (item[ephyMetaOnlyRenderAbbreviated]) {
-          content.appendChild(textPreviewLink(item.text));
+          inputBubble.content.appendChild(textPreviewLink(item.text));
         } else {
           const text = document.createElement("div");
           text.textContent = item.text;
-          content.appendChild(text);
+          inputBubble.content.appendChild(text);
         }
         break;
       }
       case "image_url": {
-        content.appendChild(imagePreviewLink(item.image_url.url, "🖼️ View image"));
+        inputBubble.content.appendChild(imagePreviewLink(item.image_url.url, "🖼️ View image"));
         break;
       }
     }
   }
-
-  elements.messages.appendChild(bubble);
-  bubble.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
 
@@ -175,6 +180,7 @@ function createAssistantBubble() {
 }
 
 
+// Replaces content, thinking, loading.
 function updateAssistantBubble(assistantBubble, { content, thinking, loading }) {
   // TODO: also render thinking as Markdown.
   assistantBubble.thinking.textContent = thinking;
@@ -210,7 +216,7 @@ function addTextToPendingContent(nameDataURLPairs) {
       text: attachment.content
     }, ephyMetaOnlyRenderAbbreviated));
   }
-  createInputBubble("user", content);
+  updateInputBubble(createInputBubble("user"), { content });
   pendingContent.push(...content);
 }
 
@@ -233,7 +239,7 @@ function addImagesToPendingContent(nameDataURLPairs) {
       image_url: { url: attachment.url }
     });
   }
-  createInputBubble("user", content);
+  updateInputBubble(createInputBubble("user"), { content });
   pendingContent.push(...content);
 }
 
@@ -336,7 +342,7 @@ async function send(event) {
     type: "text",
     text: elements.input.value.trim()
   }];
-  createInputBubble("user", textContent);
+  updateInputBubble(createInputBubble("user"), { content: textContent });
   pendingContent.push(...textContent);
 
   messages.push({ role: "user", content: [...pendingContent] });
@@ -430,10 +436,10 @@ document.addEventListener("DOMContentLoaded", () => {
     console.log("[ephyprompt]", "Rendering startup message", { role: message.role, content: message.content });
     switch (message.role) {
       case "system":
-        createInputBubble("system", message.content);
+        updateInputBubble(createInputBubble("system"), { content: message.content });
         break;
       case "user":
-        createInputBubble("user", message.content);
+        updateInputBubble(createInputBubble("user"), { content: message.content });
         break;
       case "assistant":
         updateAssistantBubble(createAssistantBubble(), { content: message.content, thinking: message.reasoning_content ?? message.reasoning, loading: false });
