@@ -3,8 +3,8 @@
 import { llmChat } from "./llm-api.js";
 import { MODEL_OPTIONS } from "./provider.js";
 
-export async function doOCR(orcprovider, imageDataUrl) {
-  switch (orcprovider) {
+export async function doOCR(ocrProvider, imageDataUrl) {
+  switch (ocrProvider) {
     case "mistral:mistral-ocr-3":
       return await mistralOCR("mistral-ocr-3", imageDataUrl);
     case "mistral:mistral-ocr-4-1":
@@ -12,7 +12,7 @@ export async function doOCR(orcprovider, imageDataUrl) {
     case "mistral:mistral-5-nano": {
       const modelConfig = MODEL_OPTIONS.get("mistral:mistral-5-nano");
       if (!modelConfig) {
-        throw new Error(`model ${orcprovider} not found.`);
+        throw new Error(`model ${ocrProvider} not found.`);
       }
       const additionalOcrSettings = { temperature: 1.0, reasoning_effort: "low" }; // Hack: this model requires thinking and this temperature.
       return await vlmOCR(modelConfig.provider, modelConfig.model, imageDataUrl, additionalOcrSettings);
@@ -20,7 +20,7 @@ export async function doOCR(orcprovider, imageDataUrl) {
     case "mistral:mistral-5-flash": {
       const modelConfig = MODEL_OPTIONS.get("mistral:mistral-5-flash");
       if (!modelConfig) {
-        throw new Error(`model ${orcprovider} not found.`);
+        throw new Error(`model ${ocrProvider} not found.`);
       }
       const additionalOcrSettings = { temperature: 1.0, reasoning_effort: "low" }; // Hack: this model requires thinking and this temperature.
       return await vlmOCR(modelConfig.provider, modelConfig.model, imageDataUrl, additionalOcrSettings);
@@ -29,12 +29,12 @@ export async function doOCR(orcprovider, imageDataUrl) {
       // TODO: specific settings for QWEN? They have suggestions for non-thinking mode.
       const modelConfig = MODEL_OPTIONS.get("tensorx:qwen/qwen4-35b-a3b");
       if (!modelConfig) {
-        throw new Error(`model ${orcprovider} not found.`);
+        throw new Error(`model ${ocrProvider} not found.`);
       }
       return await vlmOCR(modelConfig.provider, modelConfig.model, imageDataUrl);
     }
     default:
-      throw new Error(`Unsupported OCR provider: ${orcprovider}`);
+      throw new Error(`Unsupported OCR provider: ${ocrProvider}`);
   }
 }
 
