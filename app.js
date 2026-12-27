@@ -89,7 +89,8 @@ function withHiddenMetadata(/** @type {Object} */ obj, /** @type {ephyMetaOnlyRe
 function createInputBubble(/** @type{"user" | "system"} */ role) {
   const bubble = /** @type {HTMLElement} */ (document.importNode(htmlTemplates.inputBubble.content, true).firstElementChild);
   bubble.classList.add(role);
-  bubble.querySelector(".bubble-label").textContent = role.toUpperCase();
+  const label = /** @type {HTMLElement} */ (bubble.querySelector(".bubble-label"));
+  label.textContent = role.toUpperCase();
   const copyBtn = /** @type {HTMLElement} */ (bubble.querySelector(".copy-btn"));
   const content = /** @type {HTMLElement} */ (bubble.querySelector(".content"));
   const contentRaw = /** @type {string[]} */ ([]); // full unabbreviated text parts for the copy button (OCR output is expensive!)
@@ -275,6 +276,13 @@ function fileToDataUrl(file) {
 }
 
 const trustedTypesPolicy = trustedTypes.createPolicy("pdf-worker", { createScriptURL: (url) => "pdf-rasterize-worker.js" });
+
+/**
+ * @param {ArrayBuffer} arrayBuffer
+ * @param {string} filename
+ * @param {number} width
+ * @returns {Promise<import("./pdf-rasterize-worker.js").RasterizedPdf>}
+ */
 async function rasterizePDFInWorker(arrayBuffer, filename, width) {
   if (!rasterizePDFInWorker.worker) { // Lazy loading.
     rasterizePDFInWorker.worker = new Worker(trustedTypesPolicy.createScriptURL(""), { type: "module" });
@@ -301,7 +309,7 @@ async function handlePdfSelected(event) {
 
   try {
     console.log("[ephyprompt]", "PDF rasterization. Width:", elements.pdfWidth.value, "Filename:", file.name);
-    const pdfAsDataURLs = await rasterizePDFInWorker(await file.arrayBuffer(), file.name, elements.pdfWidth.value)
+    const pdfAsDataURLs = await rasterizePDFInWorker(await file.arrayBuffer(), file.name, Number(elements.pdfWidth.value))
     console.assert(Array.isArray(pdfAsDataURLs.pages), typeof (pdfAsDataURLs.pages))
     const pages = pdfAsDataURLs.pages;
     if (pages.length === 0) {

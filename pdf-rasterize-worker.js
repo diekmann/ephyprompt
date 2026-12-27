@@ -9,10 +9,25 @@ self.onmessage = ({ data: { arrayBuffer, filename, width } }) => {
 
 self.postMessage("ready"); // race, because loading the mupdf wasm takes a while and onmessage is only installed afterwards.
 
+/**
+ * @typedef {object} RasterizedPage
+ * @property {string} name - File name, e.g. "my_file-page-01.png".
+ * @property {string} url - PNG data URL, e.g. "data:image/png;base64,...".
+ *
+ * @typedef {object} RasterizedPdf
+ * @property {RasterizedPage[]} pages
+ */
+/**
+ * @param {ArrayBuffer} fileBuffer
+ * @param {string} fileName
+ * @param {number} pngWidth
+ * @returns {RasterizedPdf}
+ */
 function rasterizePDF(fileBuffer, fileName, pngWidth) {
   const pdf = mupdf.Document.openDocument(fileBuffer, "application/pdf");
   try {
     const fname = fileName.replace(/\s/g, "_");
+    /** @type{RasterizedPage[]} */
     const pages = [];
     const pageCount = pdf.countPages();
     const padding = String(pageCount).length;
