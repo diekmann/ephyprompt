@@ -20,7 +20,7 @@ export function renderMarkdown(markdown, parent, documentRef = parent.ownerDocum
     if (!parent || typeof parent.appendChild !== 'function' || typeof parent.replaceChildren !== 'function') throw new TypeError('A DOM parent element is required.');
     if (!documentRef || typeof documentRef.createElement !== 'function' || typeof documentRef.createTextNode !== 'function') throw new TypeError('A document with createElement and createTextNode is required.');
 
-    parent.replaceChildren();
+    parent.replaceChildren(); // TODO: render to createDocumentFragment
     const lines = markdown.replace(/\r\n?/g, '\n').split('\n');
     renderBlocks(lines, parent, documentRef);
     return parent;
