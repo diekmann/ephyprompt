@@ -213,6 +213,31 @@ button {
     color: rgba(255, 255, 255, .8);
 }
 
+.bubble blockquote {
+    background: var(--accent-soft);
+}
+
+.micromd-code {
+    background: var(--system);
+    border: 1px solid #ffe69c;
+    border-radius: 8px;
+}
+
+.micromd-code-language {
+    display: block;
+    padding: 5px 12px;
+    font-size: 0.75em;
+    text-transform: uppercase;
+    background: rgba(0, 0, 0, 0.07);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.micromd-code pre {
+    margin: 0;
+    padding: 12px;
+    overflow-x: auto;
+}
+
 .bubble.assistant .copy-btn {
     position: absolute;
     bottom: 8px;

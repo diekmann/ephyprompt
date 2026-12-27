@@ -75,6 +75,7 @@ STATIC_FILES = {
     "/pdf-rasterize-worker.js": (load_file("pdf-rasterize-worker.js"), "application/javascript; charset=utf-8", CSP_WORKER),
     "/app.js": (load_file("app.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/startup-config.js": (load_file(args.startup_config), "application/javascript; charset=utf-8", CSP_RESTRICTED),
+    "/micromd/micromd.js": (load_file("micromd/micromd.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/node_modules/mupdf/dist/mupdf.js": (load_file("node_modules/mupdf/dist/mupdf.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/node_modules/mupdf/dist/mupdf-wasm.js": (load_file("node_modules/mupdf/dist/mupdf-wasm.js"), "application/javascript; charset=utf-8", CSP_RESTRICTED),
     "/node_modules/mupdf/dist/mupdf-wasm.wasm": (load_file("node_modules/mupdf/dist/mupdf-wasm.wasm"), "application/wasm", CSP_RESTRICTED),

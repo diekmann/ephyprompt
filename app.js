@@ -4,6 +4,7 @@
 import { loadModelOptions, MODEL_OPTIONS } from "./provider.js";
 import { llmChat } from "./llm-api.js";
 import { doOCR } from "./ocr-api.js";
+import { renderMarkdown } from './micromd/micromd.js';
 
 const elements = {
   model: /** @type {HTMLSelectElement} */ (document.getElementById("model")),
@@ -161,23 +162,26 @@ function createAssistantBubble() {
   const copyBtn = /** @type {HTMLElement} */ (bubble.querySelector(".copy-btn"));
   const thinking = /** @type {HTMLElement} */ (bubble.querySelector(".thinking"));
   const content = /** @type {HTMLElement} */ (bubble.querySelector(".content"));
+  const contentRaw = document.createElement("div"); // hidden non-attached element for copying the raw text.
   const status = /** @type {HTMLElement} */ (bubble.querySelector(".assistant-status"));
 
-  copyBtn.addEventListener("click", () => copyToClipboard(content.textContent, copyBtn));
+  copyBtn.addEventListener("click", () => copyToClipboard(contentRaw.textContent, copyBtn));
 
   bubble.append(copyBtn, thinking, status, content);
   elements.messages.appendChild(bubble);
   bubble.scrollIntoView({ behavior: "smooth", block: "end" });
 
-  return { bubble, copyBtn, thinking, content, status };
+  return { bubble, copyBtn, thinking, content, contentRaw, status };
 }
 
 
 function updateAssistantBubble(assistantBubble, { content, thinking, loading }) {
+  // TODO: also render thinking as Markdown.
   assistantBubble.thinking.textContent = thinking;
   assistantBubble.thinking.classList.toggle("visible", Boolean(thinking));
 
-  assistantBubble.content.textContent = content;
+  assistantBubble.contentRaw.textContent = content;
+  renderMarkdown(content, assistantBubble.content);
 
   assistantBubble.status.classList.toggle("visible", loading);
 
@@ -351,6 +355,7 @@ async function send(event) {
   let assistantThinking = "";
   let pendingFrame = null;
   const addResponse = ({ content, thinking }) => {
+    // TODO: track raw assitantText for copy button.
     assistantText += content;
     assistantThinking += thinking;
     if (!pendingFrame) {

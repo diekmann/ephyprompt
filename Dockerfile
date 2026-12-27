@@ -8,6 +8,7 @@ ENV PATH="/opt/venv/bin:$PATH"
 COPY --chown=app:app proxy.py .
 COPY --chown=app:app ephyprompt.html favicon.ico style.css .
 COPY --chown=app:app provider.js pdf-rasterize-worker.js app.js llm-api.js ocr-api.js startup-config.js .
+COPY --chown=app:app micromd/micromd.js ./micromd/
 COPY --chown=app:app node_modules/ ./node_modules/
 EXPOSE 3000
 CMD ["python", "proxy.py"]
