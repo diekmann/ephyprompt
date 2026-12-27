@@ -169,10 +169,11 @@ button {
 
 .bubble {
     max-width: min(760px, 100%);
-    padding: 10px 12px;
+    padding: 10px 12px 32px;
     border-radius: 10px;
     line-height: 1.45;
     word-break: break-word;
+    position: relative;
 }
 
 .bubble .content,
@@ -194,10 +195,8 @@ button {
 
 .bubble.assistant {
     align-self: flex-start;
-    position: relative;
     background: var(--panel);
     border: 1px solid var(--border);
-    padding-bottom: 32px;
 }
 
 .bubble .bubble-label {
@@ -238,7 +237,7 @@ button {
     overflow-x: auto;
 }
 
-.bubble.assistant .copy-btn {
+.bubble .copy-btn {
     position: absolute;
     bottom: 8px;
     right: 8px;
@@ -255,11 +254,11 @@ button {
     cursor: pointer;
 }
 
-.bubble.assistant .copy-btn.visible {
+.bubble .copy-btn.visible {
     display: flex;
 }
 
-.bubble.assistant .copy-btn:hover {
+.bubble .copy-btn:hover {
     background: var(--accent-soft);
     color: var(--accent);
     border-color: #bfdbfe;

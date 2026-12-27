@@ -88,12 +88,15 @@ function createInputBubble(/** @type{"user" | "system"} */ role) {
   const bubble = /** @type {HTMLElement} */ (document.importNode(htmlTemplates.inputBubble.content, true).firstElementChild);
   bubble.classList.add(role);
   bubble.querySelector(".bubble-label").textContent = role.toUpperCase();
+  const copyBtn = /** @type {HTMLElement} */ (bubble.querySelector(".copy-btn"));
   const content = /** @type {HTMLElement} */ (bubble.querySelector(".content"));
+  const contentRaw = /** @type {string[]} */ ([]); // full unabbreviated text parts for the copy button (OCR output is expensive!)
 
+  copyBtn.addEventListener("click", () => copyToClipboard(contentRaw.join("\n\n"), copyBtn));
   elements.messages.appendChild(bubble);
   bubble.scrollIntoView({ behavior: "smooth", block: "end" });
 
-  return { bubble, content };
+  return { bubble, content, copyBtn, contentRaw  };
 }
 
 // Appends content.
@@ -101,8 +104,10 @@ function updateInputBubble(inputBubble, { content }) {
   for (const item of content) {
     switch (item.type) {
       case "text": {
+        inputBubble.contentRaw.push(item.text);
         if (item[ephyMetaOnlyRenderAbbreviated]) {
           inputBubble.content.appendChild(textPreviewLink(item.text));
+          inputBubble.contentRaw.push("\n\n\n");  // some space after long abbreviated docs
         } else {
           const text = document.createElement("div");
           text.textContent = item.text;
@@ -111,11 +116,13 @@ function updateInputBubble(inputBubble, { content }) {
         break;
       }
       case "image_url": {
+        inputBubble.contentRaw.push(item.image_url.url, "\n\n\n");
         inputBubble.content.appendChild(imagePreviewLink(item.image_url.url, "🖼️ View image"));
         break;
       }
     }
   }
+  inputBubble.copyBtn.classList.toggle("visible", inputBubble.contentRaw.length > 0);
 }
 
 
