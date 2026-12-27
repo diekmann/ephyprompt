@@ -151,9 +151,9 @@ describe('MicroMD block syntax', () => {
         ['ordered list', '1. One\n2. Two', '<ol><li>One</li><li>Two</li></ol>'],
         ['ordered list custom start', '8. foo\n9. bar', '<ol start="8"><li>foo</li><li>bar</li></ol>'],
         ['nested list', '- Parent\n    - Child\n    - Another child\n- Sibling', '<ul><li>Parent<ul><li>Child</li><li>Another child</li></ul></li><li>Sibling</li></ul>'],
-        ['fenced code', '```js\nconst x = 1;\n```', '<div class="micromd-code-language">js</div><pre><code class="micromd-code-block">const x = 1;</code></pre>'],
-        ['fenced code without language', '```\n<hello>\n```', '<pre><code class="micromd-code-block">&lt;hello&gt;</code></pre>'],
-        ['indented code', '    const x = 1;', '<pre><code class="micromd-code-block">const x = 1;</code></pre>']
+        ['fenced code', '```js\nconst x = 1;\n```', '<div class="micromd-code"><span class="micromd-code-language">js</span><pre><code class="micromd-code-block">const x = 1;</code></pre></div>'],
+        ['fenced code without language', '```\n<hello>\n```', '<div class="micromd-code"><pre><code class="micromd-code-block">&lt;hello&gt;</code></pre></div>'],
+        ['indented code', '    const x = 1;', '<div class="micromd-code"><pre><code class="micromd-code-block">const x = 1;</code></pre></div>']
     ];
     for (const [name, markdown, expected] of cases) {
         it(name, () => assert.equal(renderHTML(markdown), expected));
@@ -194,7 +194,7 @@ describe('MicroMD safety and streaming behavior', () => {
     });
 
     it('renders incomplete chunks verbatim when delimiters are not closed', () => {
-        assert.equal(renderHTML('Text **bold\n```js\nunfinished'), '<p>Text **bold</p><div class="micromd-code-language">js</div><pre><code class="micromd-code-block">unfinished</code></pre>');
+        assert.equal(renderHTML('Text **bold\n```js\nunfinished'), '<p>Text **bold</p><div class="micromd-code"><span class="micromd-code-language">js</span><pre><code class="micromd-code-block">unfinished</code></pre></div>');
     });
 
     it('replaces previous content on every render', () => {
