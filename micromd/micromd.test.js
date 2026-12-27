@@ -281,6 +281,7 @@ describe('MicroMD inline syntax', () => {
         ],
         // TODO: potential bugs: Markdown escape characters
         // TODO: render backticks insisde inline code blocks, e.g, ` ```css ` should just show an escaped start of a CSS code block.
+        // TODO: Bold code: *`code/*comment*/`* should render the inner code correctly.
     ];
     for (const [name, markdown, expected] of cases) {
         it(name, () => assert.equal(renderHTML(markdown), expected));
