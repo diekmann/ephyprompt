@@ -438,7 +438,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadModelOptions().then(() => renderModelOptions());
   elements.model.addEventListener("change", updateModelControls);
   elements.useOcr.addEventListener("change", updateModelControls); // enables non-vision models to accept pdfs.
-  elements.pdfWidth.addEventListener('input', () => { elements.pdfWidth.value = elements.pdfWidth.value.replace(/[^0-9]/g, ""); });
+  elements.pdfWidth.addEventListener("input", () => { elements.pdfWidth.value = elements.pdfWidth.value.replace(/[^0-9]/g, ""); });
   elements.textAttachments.addEventListener("change", handleTextSelected);
   elements.imageAttachments.addEventListener("change", handleImagesSelected);
   elements.pdfAttachments.addEventListener("change", handlePdfSelected);
