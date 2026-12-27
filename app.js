@@ -6,6 +6,8 @@ import { llmChat } from "./llmapi/llm-api.js";
 import { doOCR } from "./llmapi/ocr-api.js";
 import { renderMarkdown } from './micromd/micromd.js';
 
+/** @import { ModelOptions } from "./llmapi/provider.js" */
+
 const elements = {
   model: /** @type {HTMLSelectElement} */ (document.getElementById("model")),
   modelInfo: /** @type {HTMLElement} */ (document.getElementById("model-info")),
@@ -53,7 +55,7 @@ function renderModelOptions() {
 }
 
 function updateModelControls() {
-  const model = MODEL_OPTIONS.get(elements.model.value);
+  const model = /** @type {ModelOptions} */ (MODEL_OPTIONS.get(elements.model.value));
   const prevProvider = messages.findLast(m => m[ephyMetaLLMProvider])?.[ephyMetaLLMProvider];
   if (prevProvider && prevProvider !== model.provider.name) {
     alert(`Old messages were sent to provider ${prevProvider}. Chat messages are not fully compatible between providers, so switching to Provider ${model.provider.name} may cause issues.`);
@@ -354,7 +356,7 @@ async function send(event) {
     return;
   }
 
-  const modelConfig = MODEL_OPTIONS.get(elements.model.value);
+  const modelConfig = /** @type {ModelOptions} */ (MODEL_OPTIONS.get(elements.model.value));
 
   const textContent = [{
     type: "text",
