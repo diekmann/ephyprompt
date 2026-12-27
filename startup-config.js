@@ -22,6 +22,11 @@ window.EPHYPROMPT_STARTUP_MESSAGES = [
 1. Ordered one
 2. Ordered two
 
+ordered with custom start:
+
+8. foo
+9. bar
+
 > A blockquote for good measure.
 
 \`\`\`python
@@ -33,7 +38,10 @@ def hello():
 |----------|----------|
 | 1        | 2        |
 
-[Link text](https://example.com) — let me know if you want a specific feature tested.` },
+[Link text](https://example.com) — let me know if you want a specific feature tested.
+
+snake_case_word test.
+` },
 ];
 
 window.EPHYPROMPT_DEFAULT_MODEL = "tensorx:qwen/qwen4-35b-a3b";

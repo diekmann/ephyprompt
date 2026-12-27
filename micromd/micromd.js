@@ -4,9 +4,8 @@
  */
 
 /** @typedef {Document | { createElement(tag: string): any, createTextNode(text: string): any }} DocumentLike */
-/** @typedef {{ createElement(tag: string): any, createTextNode(text: string): any, appendChild(node: any): any, setAttribute(name: string, value: string): void }} ElementLike */
+/** @typedef {{ appendChild(node: any): any, replaceChildren(...nodes: any[]): void, setAttribute(name: string, value: string): void, ownerDocument?: DocumentLike }} ElementLike */
 
-const BLOCK_START = /^(?: {0,3}(?:#{1,6}\s|>|(?:[-+*]|\d+\.)\s)| {0,3}(?:`{3,}|~{3,})| {0,3}(?:\*\s*){3,}$| {0,3}(?:-\s*){3,}$| {0,3}(?:_\s*){3,}$)/;
 
 /**
  * Render a Markdown string into an existing parent element.
@@ -17,13 +16,12 @@ const BLOCK_START = /^(?: {0,3}(?:#{1,6}\s|>|(?:[-+*]|\d+\.)\s)| {0,3}(?:`{3,}|~
  * @param {DocumentLike} [documentRef]
  * @returns {ElementLike} The parent element.
  */
-export function renderMarkdown(markdown, parent, documentRef = parent.ownerDocument ?? globalThis.document) {
-    if (!parent || typeof parent.appendChild !== 'function') throw new TypeError('A DOM parent element is required.');
+export function renderMarkdown(markdown, parent, documentRef = parent.ownerDocument) {
+    if (!parent || typeof parent.appendChild !== 'function' || typeof parent.replaceChildren !== 'function') throw new TypeError('A DOM parent element is required.');
     if (!documentRef || typeof documentRef.createElement !== 'function' || typeof documentRef.createTextNode !== 'function') throw new TypeError('A document with createElement and createTextNode is required.');
 
-    while (parent.firstChild) parent.removeChild(parent.firstChild);
-    if (!parent.firstChild && 'textContent' in parent) parent.textContent = '';
-    const lines = String(markdown).replace(/\r\n?/g, '\n').split('\n');
+    parent.replaceChildren();
+    const lines = markdown.replace(/\r\n?/g, '\n').split('\n');
     renderBlocks(lines, parent, documentRef);
     return parent;
 }
@@ -112,17 +110,13 @@ function renderBlocks(lines, parent, doc) {
 }
 
 function renderCodeBlock(code, language, parent, doc) {
-    const pre = element(doc, parent, 'pre');
-    const codeElement = element(doc, pre, 'code');
     if (language) {
-        codeElement.setAttribute('class', 'language-' + language.replace(/[^A-Za-z0-9_-]/g, ''));
         const label = element(doc, parent, 'div', language);
         label.setAttribute('class', 'micromd-code-language');
-        // Keep the label before the pre element in the resulting DOM.
-        parent.removeChild(pre);
-        parent.appendChild(label);
-        parent.appendChild(pre);
     }
+    const pre = element(doc, parent, 'pre');
+    const codeElement = element(doc, pre, 'code');
+    codeElement.setAttribute('class', 'micromd-code-block');
     appendText(doc, codeElement, code);
 }
 
@@ -134,6 +128,12 @@ function renderList(lines, start, parent, doc, baseIndent) {
     const first = isList(lines[start]);
     const ordered = /^\d/.test(first[2]);
     const list = element(doc, parent, ordered ? 'ol' : 'ul');
+    if (ordered) {
+        const startNumber = parseInt(first[2], 10);
+        if (startNumber !== 1) list.setAttribute('start', String(startNumber));
+    }
+
+    let lastItem = null;
     let i = start;
     while (i < lines.length) {
         const match = isList(lines[i]);
@@ -142,10 +142,7 @@ function renderList(lines, start, parent, doc, baseIndent) {
         if (indent < baseIndent) break;
         if (indent > baseIndent) {
             // A nested list belongs to the preceding item.
-            const last = list.children?.[list.children.length - 1];
-            if (!last) { i++; continue; }
-            const nestedStart = i;
-            const nestedType = /^\d/.test(match[2]);
+            if (!lastItem) { i++; continue; }
             const nestedIndent = indent;
             const nestedLines = [];
             while (i < lines.length) {
@@ -154,11 +151,12 @@ function renderList(lines, start, parent, doc, baseIndent) {
                 if (isBlank(lines[i])) { nestedLines.push(''); i++; continue; }
                 break;
             }
-            renderBlocks(nestedLines, last, doc);
+            renderBlocks(nestedLines, lastItem, doc);
             continue;
         }
         if (/^\d/.test(match[2]) !== ordered) break;
         const li = element(doc, list, 'li');
+        lastItem = li;
         renderInline(match[3], li, doc);
         i++;
         // Blank lines are tolerated between items; indented continuation lines are handled as nested content.
@@ -192,7 +190,7 @@ function renderInline(source, parent, doc) {
         }
 
         let matched = false;
-        for (const [delimiter, tag] of [['***', 'both'], ['___', 'both'], ['**', 'strong'], ['__', 'strong'], ['*', 'em'], ['_', 'em']]) {
+        for (const [delimiter, tag] of [['***', 'both'], ['**', 'strong'], ['*', 'em']]) {
             if (!source.startsWith(delimiter, i)) continue;
             const end = source.indexOf(delimiter, i + delimiter.length);
             if (end <= i + delimiter.length) continue;

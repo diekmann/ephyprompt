@@ -4,26 +4,103 @@ import { renderMarkdown } from './micromd.js';
 
 // Small DOM mock. MicroMD intentionally needs only elements and text nodes.
 class MockText {
-    constructor(text) { this.nodeType = 3; this.textContent = String(text); this.parentNode = null; }
-    get outerHTML() { return MockElement.escapeHTML(this.textContent); }
+    constructor(text) {
+        this.nodeType = 3;
+        this.textContent = String(text);
+        this.parentNode = null;
+    }
+
+    get outerHTML() {
+        return MockElement.escapeHTML(this.textContent);
+    }
 }
+
 class MockElement {
-    constructor(tag, ownerDocument) { this.nodeType = 1; this.tagName = tag.toUpperCase(); this.ownerDocument = ownerDocument; this.attributes = new Map(); this.children = []; this.parentNode = null; }
-    setAttribute(name, value) { this.attributes.set(name, String(value)); }
-    appendChild(child) { if (child.parentNode) child.parentNode.removeChild(child); this.children.push(child); child.parentNode = this; return child; }
-    removeChild(child) { const index = this.children.indexOf(child); if (index >= 0) this.children.splice(index, 1); child.parentNode = null; return child; }
-    get firstChild() { return this.children[0] ?? null; }
-    get textContent() { return this.children.map(child => child.textContent).join(''); }
-    set textContent(value) { this.children = []; if (String(value)) this.appendChild(this.ownerDocument.createTextNode(value)); }
-    get innerHTML() { return this.children.map(child => child.outerHTML).join(''); }
-    get outerHTML() { const attrs = [...this.attributes].map(([name, value]) => ` ${name}="${MockElement.escapeHTML(value)}"`).join(''); return `<${this.tagName.toLowerCase()}${attrs}>${this.innerHTML}</${this.tagName.toLowerCase()}>`; }
-    static escapeHTML(value) { return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;'); }
+    constructor(tag, ownerDocument) {
+        this.nodeType = 1;
+        this.tagName = tag.toUpperCase();
+        this.ownerDocument = ownerDocument;
+        this.attributes = new Map();
+        this.children = [];
+        this.parentNode = null;
+    }
+
+    setAttribute(name, value) {
+        this.attributes.set(name, String(value));
+    }
+
+    appendChild(child) {
+        if (child.parentNode) {
+            child.parentNode.removeChild(child);
+        }
+        this.children.push(child);
+        child.parentNode = this;
+        return child;
+    }
+
+    removeChild(child) {
+        const index = this.children.indexOf(child);
+        if (index >= 0) {
+            this.children.splice(index, 1);
+        }
+        child.parentNode = null;
+        return child;
+    }
+
+    replaceChildren(...nodes) {
+        while (this.firstChild) {
+            this.removeChild(this.firstChild);
+        }
+        for (const node of nodes) {
+            this.appendChild(node);
+        }
+    }
+
+    get firstChild() {
+        return this.children[0] ?? null;
+    }
+
+    get textContent() {
+        return this.children.map(child => child.textContent).join('');
+    }
+
+    get innerHTML() {
+        return this.children.map(child => child.outerHTML).join('');
+    }
+
+    get outerHTML() {
+        const attrs = [...this.attributes].map(([name, value]) => ` ${name}="${MockElement.escapeHTML(value)}"`).join('');
+        return `<${this.tagName.toLowerCase()}${attrs}>${this.innerHTML}</${this.tagName.toLowerCase()}>`;
+    }
+
+    static escapeHTML(value) {
+        return String(value)
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
 }
+
 function createMinimalDocument() {
-    const document = { createElement(tag) { return new MockElement(tag, document); }, createTextNode(text) { return new MockText(text); } };
+    const document = {
+        createElement(tag) {
+            return new MockElement(tag, document);
+        },
+        createTextNode(text) {
+            return new MockText(text);
+        }
+    };
     return document;
 }
-function renderHTML(markdown) { const document = createMinimalDocument(); const parent = document.createElement('div'); renderMarkdown(markdown, parent, document); return parent.innerHTML; }
+
+function renderHTML(markdown) {
+    const document = createMinimalDocument();
+    const parent = document.createElement('div');
+    renderMarkdown(markdown, parent, document);
+    return parent.innerHTML;
+}
 
 describe('MicroMD block syntax', () => {
     const cases = [
@@ -35,33 +112,57 @@ describe('MicroMD block syntax', () => {
         ['unordered list', '- One\n- Two', '<ul><li>One</li><li>Two</li></ul>'],
         ['unordered list markers', '+ One\n* Two', '<ul><li>One</li><li>Two</li></ul>'],
         ['ordered list', '1. One\n2. Two', '<ol><li>One</li><li>Two</li></ol>'],
+        ['ordered list custom start', '8. foo\n9. bar', '<ol start="8"><li>foo</li><li>bar</li></ol>'],
         ['nested list', '- Parent\n    - Child\n    - Another child\n- Sibling', '<ul><li>Parent<ul><li>Child</li><li>Another child</li></ul></li><li>Sibling</li></ul>'],
-        ['fenced code', '```js\nconst x = 1;\n```', '<div class="micromd-code-language">js</div><pre><code class="language-js">const x = 1;</code></pre>'],
-        ['fenced code without language', '```\n<hello>\n```', '<pre><code>&lt;hello&gt;</code></pre>'],
-        ['indented code', '    const x = 1;', '<pre><code>const x = 1;</code></pre>']
+        ['fenced code', '```js\nconst x = 1;\n```', '<div class="micromd-code-language">js</div><pre><code class="micromd-code-block">const x = 1;</code></pre>'],
+        ['fenced code without language', '```\n<hello>\n```', '<pre><code class="micromd-code-block">&lt;hello&gt;</code></pre>'],
+        ['indented code', '    const x = 1;', '<pre><code class="micromd-code-block">const x = 1;</code></pre>']
     ];
-    for (const [name, markdown, expected] of cases) it(name, () => assert.equal(renderHTML(markdown), expected));
+    for (const [name, markdown, expected] of cases) {
+        it(name, () => assert.equal(renderHTML(markdown), expected));
+    }
 });
 
 describe('MicroMD inline syntax', () => {
     const cases = [
         ['bold asterisks', 'A **bold** word.', '<p>A <strong>bold</strong> word.</p>'],
-        ['bold underscores', 'A __bold__ word.', '<p>A <strong>bold</strong> word.</p>'],
+        ['underscores stay literal (bold)', 'A __bold__ word.', '<p>A __bold__ word.</p>'],
+        ['snake_case stays literal', 'A snake_case_word here.', '<p>A snake_case_word here.</p>'],
         ['italic asterisks', 'A *soft* word.', '<p>A <em>soft</em> word.</p>'],
-        ['italic underscores', 'A _soft_ word.', '<p>A <em>soft</em> word.</p>'],
+        ['underscores stay literal (italic)', 'A _soft_ word.', '<p>A _soft_ word.</p>'],
         ['bold and italic', '***Important***', '<p><em><strong>Important</strong></em></p>'],
         ['inline code', 'Use `const x = 1` here.', '<p>Use <code>const x = 1</code> here.</p>'],
         ['code keeps markup literal', '`<img src=x onerror=alert(1)>`', '<p><code>&lt;img src=x onerror=alert(1)&gt;</code></p>'],
         ['unclosed emphasis stays literal', 'This is **unfinished', '<p>This is **unfinished</p>'],
         ['unclosed code stays literal', 'This is `unfinished', '<p>This is `unfinished</p>']
     ];
-    for (const [name, markdown, expected] of cases) it(name, () => assert.equal(renderHTML(markdown), expected));
+    for (const [name, markdown, expected] of cases) {
+        it(name, () => assert.equal(renderHTML(markdown), expected));
+    }
 });
 
 describe('MicroMD safety and streaming behavior', () => {
-    it('does not interpret raw HTML', () => assert.equal(renderHTML('<script>alert(1)</script>'), '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'));
-    it('does not create links or images', () => assert.equal(renderHTML('[label](https://example.com) ![alt](image.png)'), '<p>[label](https://example.com) ![alt](image.png)</p>'));
-    it('escapes text through text nodes', () => assert.equal(renderHTML('A & B < C > D'), '<p>A &amp; B &lt; C &gt; D</p>'));
-    it('renders incomplete chunks verbatim when delimiters are not closed', () => assert.equal(renderHTML('Text **bold\n```js\nunfinished'), '<p>Text **bold</p><div class="micromd-code-language">js</div><pre><code class="language-js">unfinished</code></pre>'));
-    it('replaces previous content on every render', () => { const document = createMinimalDocument(); const parent = document.createElement('div'); renderMarkdown('Old', parent, document); renderMarkdown('New', parent, document); assert.equal(parent.innerHTML, '<p>New</p>'); });
+    it('does not interpret raw HTML', () => {
+        assert.equal(renderHTML('<script>alert(1)</script>'), '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>');
+    });
+
+    it('does not create links or images', () => {
+        assert.equal(renderHTML('[label](https://example.com) ![alt](image.png)'), '<p>[label](https://example.com) ![alt](image.png)</p>');
+    });
+
+    it('escapes text through text nodes', () => {
+        assert.equal(renderHTML('A & B < C > D'), '<p>A &amp; B &lt; C &gt; D</p>');
+    });
+
+    it('renders incomplete chunks verbatim when delimiters are not closed', () => {
+        assert.equal(renderHTML('Text **bold\n```js\nunfinished'), '<p>Text **bold</p><div class="micromd-code-language">js</div><pre><code class="micromd-code-block">unfinished</code></pre>');
+    });
+
+    it('replaces previous content on every render', () => {
+        const document = createMinimalDocument();
+        const parent = document.createElement('div');
+        renderMarkdown('Old', parent, document);
+        renderMarkdown('New', parent, document);
+        assert.equal(parent.innerHTML, '<p>New</p>');
+    });
 });
