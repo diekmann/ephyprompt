@@ -9,7 +9,24 @@ export async function doOCR(orcprovider, imageDataUrl) {
       return await mistralOCR("mistral-ocr-3", imageDataUrl);
     case "mistral:mistral-ocr-4-1":
       return await mistralOCR("mistral-ocr-4-1", imageDataUrl);
+    case "mistral:mistral-5-nano": {
+      const modelConfig = MODEL_OPTIONS.get("mistral:mistral-5-nano");
+      if (!modelConfig) {
+        throw new Error(`model ${orcprovider} not found.`);
+      }
+      const additionalOcrSettings = { temperature: 1.0, reasoning_effort: "low" }; // Hack: this model requires thinking and this temperature.
+      return await vlmOCR(modelConfig.provider, modelConfig.model, imageDataUrl, additionalOcrSettings);
+    }
+    case "mistral:mistral-5-flash": {
+      const modelConfig = MODEL_OPTIONS.get("mistral:mistral-5-flash");
+      if (!modelConfig) {
+        throw new Error(`model ${orcprovider} not found.`);
+      }
+      const additionalOcrSettings = { temperature: 1.0, reasoning_effort: "low" }; // Hack: this model requires thinking and this temperature.
+      return await vlmOCR(modelConfig.provider, modelConfig.model, imageDataUrl, additionalOcrSettings);
+    }
     case "tensorx:qwen/qwen4-35b-a3b": {
+      // TODO: specific settings for QWEN? They have suggestions for non-thinking mode.
       const modelConfig = MODEL_OPTIONS.get("tensorx:qwen/qwen4-35b-a3b");
       if (!modelConfig) {
         throw new Error(`model ${orcprovider} not found.`);
@@ -79,7 +96,7 @@ async function mistralOCR(model, imageDataUrl) {
   return ocr + "\n\n" + ocrAnnotations;
 }
 
-async function vlmOCR(provider, model, imageDataUrl) {
+async function vlmOCR(provider, model, imageDataUrl, additionalOcrSettings) {
   const prompt = [
     {
       "role": "system",
@@ -118,9 +135,11 @@ Output only the transcription. No introduction or explanations.`
       ],
     }
   ];
-  // TODO: Temperature of 0 or 0.1 for OCR?
-  //const ocrSettings = { temperature: 0.7, top_p: 0.80, top_k:20, min_p: 0.0, presence_penalty: 1.5, repetition_penalty:1.0, frequency_penalty:0.0, max_tokens: 8192 };
-  const ocrSettings = { temperature: 0.1, top_p: 1.0, top_k: 0, min_p: 0.0, presence_penalty: 0.0, frequency_penalty: 0.0, repetition_penalty: 1.05, max_tokens: 8192 };
+  const ocrSettings = {
+    temperature: 0.1, // make OCR more deterministic.
+    max_tokens: 8192, // safe-guard when LLM is trapped in a loop.
+    ...additionalOcrSettings
+  };
   let assistantText = "";
   const addResponse = ({ content, thinking }) => {
     assistantText += content;

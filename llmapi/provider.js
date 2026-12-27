@@ -239,14 +239,21 @@ export class ProviderMistral extends Provider {
         model: "mistral-5-flash",
         label: "mistral-5-flash",
         supportsImages: true,
-        info: "$0.6/1M tokens, 1M context",
+        info: "$0.66/1M tokens, 1M context",
+      }],
+      ["mistral:mistral-5-nano", {
+        provider,
+        model: "mistral-5-nano",
+        label: "mistral-5-nano",
+        supportsImages: true,
+        info: "$0.33/1M tokens, 1M context",
       }],
       ["mistral:mistral-large-4", {
         provider,
         model: "mistral-large-4",
         label: "mistral-large-4",
         supportsImages: true,
-        info: "1M context",
+        info: "$2.31/1M tokens, 1M context",
       }],
       ["mistral:mistral-small-latest", {
         provider,
