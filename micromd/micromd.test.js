@@ -141,19 +141,59 @@ function renderHTML(markdown) {
 
 describe('MicroMD block syntax', () => {
     const cases = [
-        ['heading levels', '# One\n## Two\n###### Six', '<h1>One</h1><h2>Two</h2><h6>Six</h6>'],
-        ['paragraphs and joined lines', 'First line\ncontinues.\n\nSecond paragraph.', '<p>First line\ncontinues.</p><p>Second paragraph.</p>'],
-        ['horizontal rules', '***\n\n---\n\n___', '<hr></hr><hr></hr><hr></hr>'],
-        ['blockquote', '> A quotation.', '<blockquote><p>A quotation.</p></blockquote>'],
-        ['blockquote with paragraphs', '> First.\n>\n> Second.', '<blockquote><p>First.</p><p>Second.</p></blockquote>'],
-        ['unordered list', '- One\n- Two', '<ul><li>One</li><li>Two</li></ul>'],
-        ['unordered list markers', '+ One\n* Two', '<ul><li>One</li><li>Two</li></ul>'],
-        ['ordered list', '1. One\n2. Two', '<ol><li>One</li><li>Two</li></ol>'],
-        ['ordered list custom start', '8. foo\n9. bar', '<ol start="8"><li>foo</li><li>bar</li></ol>'],
-        ['nested list', '- Parent\n    - Child\n    - Another child\n- Sibling', '<ul><li>Parent<ul><li>Child</li><li>Another child</li></ul></li><li>Sibling</li></ul>'],
-        ['fenced code', '```js\nconst x = 1;\n```', '<div class="micromd-code"><span class="micromd-code-language">js</span><pre><code class="micromd-code-block">const x = 1;</code></pre></div>'],
-        ['fenced code without language', '```\n<hello>\n```', '<div class="micromd-code"><pre><code class="micromd-code-block">&lt;hello&gt;</code></pre></div>'],
-        ['indented code', '    const x = 1;', '<div class="micromd-code"><pre><code class="micromd-code-block">const x = 1;</code></pre></div>']
+        ['heading levels',
+            '# One\n## Two\n###### Six',
+            '<h1>One</h1><h2>Two</h2><h6>Six</h6>'
+        ],
+        ['paragraphs and joined lines',
+            'First line\ncontinues.\n\nSecond paragraph.',
+            '<p>First line\ncontinues.</p><p>Second paragraph.</p>'
+        ],
+        ['horizontal rules',
+            '***\n\n---\n\n___',
+            '<hr></hr><hr></hr><hr></hr>'
+
+        ],
+        ['blockquote',
+            '> A quotation.',
+            '<blockquote><p>A quotation.</p></blockquote>'
+        ],
+        ['blockquote with paragraphs',
+            '> First.\n>\n> Second.',
+            '<blockquote><p>First.</p><p>Second.</p></blockquote>'
+        ],
+        ['unordered list',
+            '- One\n- Two',
+            '<ul><li>One</li><li>Two</li></ul>'
+        ],
+        ['unordered list markers',
+            '+ One\n* Two',
+            '<ul><li>One</li><li>Two</li></ul>'
+        ],
+        ['ordered list',
+            '1. One\n2. Two',
+            '<ol><li>One</li><li>Two</li></ol>'
+        ],
+        ['ordered list custom start',
+            '8. foo\n9. bar',
+            '<ol start="8"><li>foo</li><li>bar</li></ol>'
+        ],
+        ['nested list',
+            '- Parent\n    - Child\n    - Another child\n- Sibling',
+            '<ul><li>Parent<ul><li>Child</li><li>Another child</li></ul></li><li>Sibling</li></ul>'
+        ],
+        ['fenced code',
+            '```js\nconst x = 1;\n```',
+            '<div class="micromd-code"><span class="micromd-code-language">js</span><pre><code class="micromd-code-block">const x = 1;</code></pre></div>'
+        ],
+        ['fenced code without language',
+            '```\n<hello>\n```',
+            '<div class="micromd-code"><pre><code class="micromd-code-block">&lt;hello&gt;</code></pre></div>'
+        ],
+        ['indented code',
+            '    const x = 1;',
+            '<div class="micromd-code"><pre><code class="micromd-code-block">const x = 1;</code></pre></div>'
+        ]
     ];
     for (const [name, markdown, expected] of cases) {
         it(name, () => assert.equal(renderHTML(markdown), expected));
@@ -162,16 +202,46 @@ describe('MicroMD block syntax', () => {
 
 describe('MicroMD inline syntax', () => {
     const cases = [
-        ['bold asterisks', 'A **bold** word.', '<p>A <strong>bold</strong> word.</p>'],
-        ['underscores stay literal (bold)', 'A __bold__ word.', '<p>A __bold__ word.</p>'],
-        ['snake_case stays literal', 'A snake_case_word here.', '<p>A snake_case_word here.</p>'],
-        ['italic asterisks', 'A *soft* word.', '<p>A <em>soft</em> word.</p>'],
-        ['underscores stay literal (italic)', 'A _soft_ word.', '<p>A _soft_ word.</p>'],
-        ['bold and italic', '***Important***', '<p><em><strong>Important</strong></em></p>'],
-        ['inline code', 'Use `const x = 1` here.', '<p>Use <code>const x = 1</code> here.</p>'],
-        ['code keeps markup literal', '`<img src=x onerror=alert(1)>`', '<p><code>&lt;img src=x onerror=alert(1)&gt;</code></p>'],
-        ['unclosed emphasis stays literal', 'This is **unfinished', '<p>This is **unfinished</p>'],
-        ['unclosed code stays literal', 'This is `unfinished', '<p>This is `unfinished</p>']
+        ['bold asterisks',
+            'A **bold** word.',
+            '<p>A <strong>bold</strong> word.</p>'
+        ],
+        ['underscores stay literal (bold)',
+            'A __bold__ word.',
+            '<p>A __bold__ word.</p>'
+        ],
+        ['snake_case stays literal',
+            'A snake_case_word here.',
+            '<p>A snake_case_word here.</p>'
+        ],
+        ['italic asterisks',
+            'A *soft* word.',
+            '<p>A <em>soft</em> word.</p>'
+        ],
+        ['underscores stay literal (italic)',
+            'A _soft_ word.',
+            '<p>A _soft_ word.</p>'
+        ],
+        ['bold and italic',
+            '***Important***',
+            '<p><em><strong>Important</strong></em></p>'
+        ],
+        ['inline code',
+            'Use `const x = 1` here.',
+            '<p>Use <code>const x = 1</code> here.</p>'
+        ],
+        ['code keeps markup literal',
+            '`<img src=x onerror=alert(1)>`',
+            '<p><code>&lt;img src=x onerror=alert(1)&gt;</code></p>'
+        ],
+        ['unclosed emphasis stays literal',
+            'This is **unfinished',
+            '<p>This is **unfinished</p>'
+        ],
+        ['unclosed code stays literal',
+            'This is `unfinished',
+            '<p>This is `unfinished</p>'
+        ]
         // TODO: potential bugs: Markdown escape characters
         // TODO: render backticks insisde inline code blocks, e.g, ` ```css ` should just show an escaped start of a CSS code block.
     ];
@@ -182,19 +252,31 @@ describe('MicroMD inline syntax', () => {
 
 describe('MicroMD safety and streaming behavior', () => {
     it('does not interpret raw HTML', () => {
-        assert.equal(renderHTML('<script>alert(1)</script>'), '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>');
+        assert.equal(
+            renderHTML('<script>alert(1)</script>'),
+            '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'
+        );
     });
 
     it('does not create links or images', () => {
-        assert.equal(renderHTML('[label](https://example.com) ![alt](image.png)'), '<p>[label](https://example.com) ![alt](image.png)</p>');
+        assert.equal(
+            renderHTML('[label](https://example.com) ![alt](image.png)'),
+            '<p>[label](https://example.com) ![alt](image.png)</p>'
+        );
     });
 
     it('escapes text through text nodes', () => {
-        assert.equal(renderHTML('A & B < C > D'), '<p>A &amp; B &lt; C &gt; D</p>');
+        assert.equal(
+            renderHTML('A & B < C > D'),
+            '<p>A &amp; B &lt; C &gt; D</p>'
+        );
     });
 
     it('renders incomplete chunks verbatim when delimiters are not closed', () => {
-        assert.equal(renderHTML('Text **bold\n```js\nunfinished'), '<p>Text **bold</p><div class="micromd-code"><span class="micromd-code-language">js</span><pre><code class="micromd-code-block">unfinished</code></pre></div>');
+        assert.equal(
+            renderHTML('Text **bold\n```js\nunfinished'),
+            '<p>Text **bold</p><div class="micromd-code"><span class="micromd-code-language">js</span><pre><code class="micromd-code-block">unfinished</code></pre></div>'
+        );
     });
 
     it('replaces previous content on every render', () => {
