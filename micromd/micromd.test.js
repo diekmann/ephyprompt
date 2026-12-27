@@ -145,6 +145,10 @@ describe('MicroMD block syntax', () => {
             '# One\n## Two\n###### Six',
             '<h1>One</h1><h2>Two</h2><h6>Six</h6>'
         ],
+        ['inline formatting in heading',
+            '# A **bold** title',
+            '<h1>A <strong>bold</strong> title</h1>'
+        ],
         ['paragraphs and joined lines',
             'First line\ncontinues.\n\nSecond paragraph.',
             '<p>First line\ncontinues.</p><p>Second paragraph.</p>'
@@ -154,6 +158,10 @@ describe('MicroMD block syntax', () => {
             '<hr></hr><hr></hr><hr></hr>'
 
         ],
+        ['long horizontal rule',
+            '---------------',
+            '<hr></hr>'
+        ],
         ['blockquote',
             '> A quotation.',
             '<blockquote><p>A quotation.</p></blockquote>'
@@ -161,6 +169,10 @@ describe('MicroMD block syntax', () => {
         ['blockquote with paragraphs',
             '> First.\n>\n> Second.',
             '<blockquote><p>First.</p><p>Second.</p></blockquote>'
+        ],
+        ['inline formatting in blockquote',
+            '> A **bold** quote.',
+            '<blockquote><p>A <strong>bold</strong> quote.</p></blockquote>'
         ],
         ['unordered list',
             '- One\n- Two',
@@ -178,9 +190,21 @@ describe('MicroMD block syntax', () => {
             '8. foo\n9. bar',
             '<ol start="8"><li>foo</li><li>bar</li></ol>'
         ],
+        ['ordered list ignores item numbers',
+            '1. One\n2. Two\n4. Three',
+            '<ol><li>One</li><li>Two</li><li>Three</li></ol>'
+        ],
         ['nested list',
             '- Parent\n    - Child\n    - Another child\n- Sibling',
             '<ul><li>Parent<ul><li>Child</li><li>Another child</li></ul></li><li>Sibling</li></ul>'
+        ],
+        ['nested ordered list inside unordered list',
+            '- One\n- Two\n    1. Twenty One\n    2. Twenty Two\n- Three',
+            '<ul><li>One</li><li>Two<ol><li>Twenty One</li><li>Twenty Two</li></ol></li><li>Three</li></ul>'
+        ],
+        ['inline formatting in list item',
+            '- A **bold** item',
+            '<ul><li>A <strong>bold</strong> item</li></ul>'
         ],
         ['fenced code',
             '```js\nconst x = 1;\n```',
@@ -193,7 +217,11 @@ describe('MicroMD block syntax', () => {
         ['indented code',
             '    const x = 1;',
             '<div class="micromd-code"><pre><code class="micromd-code-block">const x = 1;</code></pre></div>'
-        ]
+        ],
+        ['code block keeps markdown literal',
+            '```\n# Not a heading\n**not bold**\n```',
+            '<div class="micromd-code"><pre><code class="micromd-code-block"># Not a heading\n**not bold**</code></pre></div>'
+        ],
     ];
     for (const [name, markdown, expected] of cases) {
         it(name, () => assert.equal(renderHTML(markdown), expected));
@@ -218,6 +246,7 @@ describe('MicroMD inline syntax', () => {
             'A *soft* word.',
             '<p>A <em>soft</em> word.</p>'
         ],
+        // TODO: strikethrough
         ['underscores stay literal (italic)',
             'A _soft_ word.',
             '<p>A _soft_ word.</p>'
@@ -241,7 +270,15 @@ describe('MicroMD inline syntax', () => {
         ['unclosed code stays literal',
             'This is `unfinished',
             '<p>This is `unfinished</p>'
-        ]
+        ],
+        ['bare URL stays literal',
+            'Visit https://example.com/page.',
+            '<p>Visit https://example.com/page.</p>'
+        ],
+        ['link and image stay literal for privacy',
+            'a [link](http://exampl.com) and ![image](http://example.com/image.jpg)',
+            '<p>a [link](http://exampl.com) and ![image](http://example.com/image.jpg)</p>'
+        ],
         // TODO: potential bugs: Markdown escape characters
         // TODO: render backticks insisde inline code blocks, e.g, ` ```css ` should just show an escaped start of a CSS code block.
     ];
