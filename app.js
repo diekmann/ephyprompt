@@ -276,7 +276,7 @@ function fileToDataUrl(file) {
 }
 
 const trustedTypesPolicy = trustedTypes.createPolicy("pdf-worker", { createScriptURL: (url) => "pdf-rasterize-worker.js" });
-
+let pdfRasterizeWorker = null;
 /**
  * @param {ArrayBuffer} arrayBuffer
  * @param {string} filename
@@ -284,18 +284,18 @@ const trustedTypesPolicy = trustedTypes.createPolicy("pdf-worker", { createScrip
  * @returns {Promise<import("./pdf-rasterize-worker.js").RasterizedPdf>}
  */
 async function rasterizePDFInWorker(arrayBuffer, filename, width) {
-  if (!rasterizePDFInWorker.worker) { // Lazy loading.
-    rasterizePDFInWorker.worker = new Worker(trustedTypesPolicy.createScriptURL(""), { type: "module" });
+  if (!pdfRasterizeWorker) { // Lazy loading.
+    pdfRasterizeWorker = new Worker(trustedTypesPolicy.createScriptURL(""), { type: "module" });
     await new Promise((resolve, reject) => {
-      rasterizePDFInWorker.worker.onmessage = () => resolve();
-      rasterizePDFInWorker.worker.onerror = (e) => reject(new Error(`PDF worker failed to load: ${e.error?.message ?? e.message}`));
+      pdfRasterizeWorker.onmessage = () => resolve();
+      pdfRasterizeWorker.onerror = (e) => reject(new Error(`PDF worker failed to load: ${e.error?.message ?? e.message}`));
     });
-    console.log("[ephyprompt]", "pdfRasterizeWorker ready")
+    console.log("[ephyprompt]", "pdfRasterizeWorker ready");
   }
   return new Promise((resolve, reject) => { // No parallel calls.
-    rasterizePDFInWorker.worker.onmessage = ({ data }) => resolve(data);
-    rasterizePDFInWorker.worker.onerror = (error) => reject(new Error(`PDF worker failed: ${error.message}`));
-    rasterizePDFInWorker.worker.postMessage({ arrayBuffer, filename, width }, [arrayBuffer]);
+    pdfRasterizeWorker.onmessage = ({ data }) => resolve(data);
+    pdfRasterizeWorker.onerror = (error) => reject(new Error(`PDF worker failed: ${error.message}`));
+    pdfRasterizeWorker.postMessage({ arrayBuffer, filename, width }, [arrayBuffer]);
   });
 }
 
