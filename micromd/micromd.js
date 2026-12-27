@@ -110,11 +110,13 @@ function renderBlocks(lines, parent, doc) {
 }
 
 function renderCodeBlock(code, language, parent, doc) {
+    const wrapper = element(doc, parent, 'div');
+    wrapper.setAttribute('class', 'micromd-code');
     if (language) {
-        const label = element(doc, parent, 'div', language);
+        const label = element(doc, wrapper, 'span', language);
         label.setAttribute('class', 'micromd-code-language');
     }
-    const pre = element(doc, parent, 'pre');
+    const pre = element(doc, wrapper, 'pre');
     const codeElement = element(doc, pre, 'code');
     codeElement.setAttribute('class', 'micromd-code-block');
     appendText(doc, codeElement, code);
