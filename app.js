@@ -200,11 +200,11 @@ function updateAssistantBubble(assistantBubble, { content, thinking, loading }) 
 async function handleTextSelected() {
   const files = Array.from(elements.textAttachments.files || []);
   const picked = await Promise.all(files.map(async (file) => ({ name: file.name, content: await file.text() }))); // may contain gibberish on non-text files.
-  addTextToPendingContent(picked);
+  addTextToPendingContent(createInputBubble("user"), picked);
   elements.textAttachments.value = "";
 }
 
-function addTextToPendingContent(nameDataURLPairs) {
+function addTextToPendingContent(inputBubble, nameDataURLPairs) {
   const content = [];
   for (const attachment of nameDataURLPairs) {
     content.push({
@@ -216,7 +216,7 @@ function addTextToPendingContent(nameDataURLPairs) {
       text: attachment.content
     }, ephyMetaOnlyRenderAbbreviated));
   }
-  updateInputBubble(createInputBubble("user"), { content });
+  updateInputBubble(inputBubble, { content });
   pendingContent.push(...content);
 }
 
@@ -309,7 +309,7 @@ async function handlePdfSelected(event) {
       for (const p of pages) {
         setPdfStatus(`OCR for page ${p.name} (of ${pages.length})…`, true);
         const text = await doOCR(ocrProvider, p.url);
-        addTextToPendingContent([{ name: p.name, content: text }]); // TODO: only add them all at once if success. Refactor to live refresh the inputBubble on new files
+        addTextToPendingContent(createInputBubble("user"), [{ name: p.name, content: text }]); // TODO: only add them all at once if success. Refactor to live refresh the inputBubble on new files
       }
     }
 
