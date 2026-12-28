@@ -51,7 +51,7 @@ jobs:
           sha256sum ephyprompt.zip > ephyprompt.zip.sha256
 
       - name: Upload release package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-assets
           path: |
@@ -72,7 +72,7 @@ jobs:
 
     steps:
       - name: Download release package
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: release-assets
           path: release-assets
@@ -86,6 +86,8 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -Eeuo pipefail
-          gh release create "${{ github.ref_name }}" --generate-notes release-assets/ephyprompt.zip
+          gh release create "$RELEASE_TAG" --verify-tag --generate-notes release-assets/ephyprompt.zip
