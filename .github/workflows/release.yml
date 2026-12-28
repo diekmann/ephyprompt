@@ -14,8 +14,36 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+
+      - name: Build Docker image
+        run: docker build -t ephyprompt:release .
+
+      - name: Extract application from Docker image
+        run: |
+          set -euo pipefail
+
+          CONTAINER=$(docker create --security-opt no-new-privileges ephyprompt:release)
+
+          mkdir -p release
+
+          WORKDIR=$(docker inspect --format '{{.Config.WorkingDir}}' "$CONTAINER")
+
+          if [ -z "$WORKDIR" ]; then
+            echo "Dockerfile must define WORKDIR"
+            exit 1
+          fi
+
+          docker cp "$CONTAINER:$WORKDIR/." release/
+
+          docker rm "$CONTAINER"
+
+      - name: Package release
+        run: |
+          cd release
+          zip -r ../ephyprompt.zip .
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create ${{ github.ref_name }} --generate-notes proxy.py ephyprompt.html favicon.ico style.css pdf-rasterize-worker.js app.js startup-config.js llmapi/llm-api.js llmapi/ocr-api.js llmapi/provider.js micromd/micromd.js node_modules/
+          gh release create "${{ github.ref_name }}" --generate-notes ephyprompt.zip
