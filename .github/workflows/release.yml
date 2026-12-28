@@ -5,15 +5,21 @@ on:
     tags:
       - 'v*'
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
-  release:
+  build:
+    name: Build release package
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Build Docker image
         run: docker build -t ephyprompt:release .
@@ -40,10 +46,46 @@ jobs:
       - name: Package release
         run: |
           cd release
-          zip -r ../ephyprompt.zip .
+          zip -r -y "$GITHUB_WORKSPACE/ephyprompt.zip" .
+          cd "$GITHUB_WORKSPACE"
+          sha256sum ephyprompt.zip > ephyprompt.zip.sha256
 
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: |
+            ephyprompt.zip
+            ephyprompt.zip.sha256
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    needs: build
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download release package
+        uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: release-assets
+
+      - name: Verify release package
         run: |
-          gh release create "${{ github.ref_name }}" --generate-notes ephyprompt.zip
+          set -Eeuo pipefail
+          cd release-assets
+          sha256sum --check ephyprompt.zip.sha256
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          gh release create "${{ github.ref_name }}" --generate-notes release-assets/ephyprompt.zip
