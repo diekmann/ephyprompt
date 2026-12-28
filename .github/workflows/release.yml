@@ -1,0 +1,21 @@
+name: Publish Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create ${{ github.ref_name }} --generate-notes proxy.py ephyprompt.html favicon.ico style.css pdf-rasterize-worker.js app.js startup-config.js llmapi/llm-api.js llmapi/ocr-api.js llmapi/provider.js micromd/micromd.js node_modules/
