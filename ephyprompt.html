@@ -66,23 +66,23 @@
   </aside>
 
   <main class="chat">
-    <div id="messages" class="messages" aria-live="polite">
+    <div id="messages" class="messages" role="log" aria-label="Chat history">
       <noscript>We need JavaScript!</noscript>
       <template id="tpl-bubble-input">
-        <div class="bubble">
+        <article class="bubble">
           <div class="bubble-label"></div>
           <div class="content"></div>
           <button type="button" class="copy-btn" title="Copy Input" aria-label="Copy Input">📋</button>
-        </div>
+        </article>
       </template>
       <template id="tpl-bubble-assistant">
-        <div class="bubble assistant">
+        <article class="bubble assistant">
           <div class="bubble-label">ASSISTANT</div>
-          <div class="thinking"></div>
+          <details class="thinking" open><summary>Thinking</summary><div class="thinking-content"></div></details>
           <div class="assistant-status visible"><span class="dot"></span><span>Thinking…</span></div>
           <div class="content"></div>
           <button type="button" class="copy-btn" title="Copy response" aria-label="Copy response">📋</button>
-        </div>
+        </article>
       </template>
     </div>
     <form id="composer" class="composer">

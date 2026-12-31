@@ -177,7 +177,7 @@ button {
 }
 
 .bubble .content,
-.bubble .thinking {
+.bubble .thinking-content {
     white-space: pre-wrap;
 }
 
@@ -279,6 +279,14 @@ button {
 .bubble.assistant .thinking.visible {
     display: block;
 }
+
+.bubble.assistant .thinking summary {
+  cursor: pointer;
+  font-weight: 600;
+  user-select: none;
+}
+
+.bubble.assistant .thinking-content { margin-top: 6px; }
 
 .assistant-status {
     display: none;

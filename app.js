@@ -176,6 +176,7 @@ function createAssistantBubble() {
   const bubble = /** @type {HTMLElement} */ (document.importNode(htmlTemplates.assistantBubble.content, true).firstElementChild);
   const copyBtn = /** @type {HTMLElement} */ (bubble.querySelector(".copy-btn"));
   const thinking = /** @type {HTMLElement} */ (bubble.querySelector(".thinking"));
+  const thinkingContent = /** @type {HTMLElement} */ (bubble.querySelector(".thinking-content"));
   const content = /** @type {HTMLElement} */ (bubble.querySelector(".content"));
   const contentRaw = document.createElement("div"); // hidden non-attached element for copying the raw text.
   const status = /** @type {HTMLElement} */ (bubble.querySelector(".assistant-status"));
@@ -186,14 +187,14 @@ function createAssistantBubble() {
   elements.messages.appendChild(bubble);
   bubble.scrollIntoView({ behavior: "smooth", block: "end" });
 
-  return { bubble, copyBtn, thinking, content, contentRaw, status };
+  return { bubble, copyBtn, thinking, thinkingContent, content, contentRaw, status };
 }
 
 
 // Replaces content, thinking, loading.
 function updateAssistantBubble(assistantBubble, { content, thinking, loading }) {
   // TODO: also render thinking as Markdown.
-  assistantBubble.thinking.textContent = thinking;
+  assistantBubble.thinkingContent.textContent = thinking;
   assistantBubble.thinking.classList.toggle("visible", Boolean(thinking));
 
   assistantBubble.contentRaw.textContent = content;
