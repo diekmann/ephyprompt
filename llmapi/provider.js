@@ -281,7 +281,6 @@ export class ProviderMistral extends Provider {
 
       const tags = [
         ...(caps.vision ? ["Bilder"] : []),
-        ...(Array.isArray(entry.reasoning_efforts) && entry.reasoning_efforts.length > 0 ? ["Denken"] : []),
         ...(context >= 1024 * 1024 ? ["langer Kontext"] : []),
       ];
       models.set(`mistral:${entry.id}`, {
