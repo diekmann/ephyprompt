@@ -79,6 +79,15 @@ function formatContext(maxTokens) {
 }
 
 /**
+ * @param {number | undefined} pricePerMillionTokens - output price; undefined if unknown
+ * @param {number} maxTokens
+ */
+function formatInfo(pricePerMillionTokens, maxTokens) {
+  const price = pricePerMillionTokens === undefined ? "" : `$${pricePerMillionTokens.toFixed(2)}/1M tokens, `;
+  return `${price}${formatContext(maxTokens)} context`;
+}
+
+/**
  * @param {string} modelName
  * @param {string[]} tags
  */
@@ -146,7 +155,7 @@ export class ProviderTensorx extends Provider {
         model: modelName,
         label: buildLabel(modelName, tags),
         supportsImages: Boolean(modelInfo.supports_vision),
-        info: `$${pricePerMillionTokens.toFixed(2)}/1M tokens, ${formatContext(maxInputTokens)} context`,
+        info: formatInfo(pricePerMillionTokens, maxInputTokens),
       });
     }
     return models;
@@ -246,6 +255,16 @@ export class ProviderMistral extends Provider {
     const MISTRAL_MIN_CONTEXT_TOKENS = 32 * 1024; // drops OCR/TTS/transcribe side models
     const MISTRAL_MAX_AGE_DAYS = 365;             // drops models Mistral does not push anymore
 
+    // https://docs.mistral.ai/inference/pricing
+    const MISTRAL_OUTPUT_PRICES = new Map([
+      ["mistral-5-nano", 0.33],
+      ["mistral-5-flash", 0.66],
+      ["zai-glm-5-4", 4.84],
+      ["zai-glm-5-3-flash", 0.55],
+      ["deepseek-v4-1-flash-1017", 1.32],
+      ["mistral-large-4", 2.31],
+    ]);
+
     const response = await fetch("/v1/models", { headers: { "X-Ephy-Provider": "mistral" } });
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}: ${await response.text()}`);
@@ -279,8 +298,10 @@ export class ProviderMistral extends Provider {
         skipped++; continue;
       }
 
+      const pricePerMillionTokens = MISTRAL_OUTPUT_PRICES.get(entry.id);
       const tags = [
         ...(caps.vision ? ["Bilder"] : []),
+        ...(pricePerMillionTokens < 1 ? ["günstig"] : pricePerMillionTokens > 10 ? ["teuer"] : []),
         ...(context >= 1024 * 1024 ? ["langer Kontext"] : []),
       ];
       models.set(`mistral:${entry.id}`, {
@@ -288,7 +309,7 @@ export class ProviderMistral extends Provider {
         model: entry.id,
         label: buildLabel(entry.id, tags),
         supportsImages: Boolean(caps.vision),
-        info: `${formatContext(context)} Kontext`,
+        info: formatInfo(pricePerMillionTokens, context),
       });
     }
     console.log("[model-discovery ProviderMistral]", "Model info loaded", { modelCount: models.size, skipped });
