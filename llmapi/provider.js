@@ -261,7 +261,7 @@ export class ProviderMistral extends Provider {
     const models = new Map();
     let skipped = 0;
 
-    for (const entry of payload.data) {
+    for (const entry of payload.data.toSorted((a, b) => a.id.localeCompare(b.id))) {
       // Mistral lists each model once per id and once per alias.
       // The canonical entry is the one whose id equals its name; aliases are noise.
       if (!entry || entry.id !== entry.name) { skipped++; continue; }
